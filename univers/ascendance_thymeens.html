@@ -175,6 +175,24 @@ th{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--m
 }
 .gen-output.fallen-out{border-color:var(--fallen-bd); background:linear-gradient(135deg, var(--card-alt), var(--fallen-soft))}
 
+.nav-drop{position:relative; display:inline-block}
+.nav-drop>summary{list-style:none}
+.nav-drop>summary::-webkit-details-marker{display:none}
+.nav-drop[open]>summary{border-color:var(--gold, var(--gold-bright)); background:var(--gold-soft); color:var(--gold-bright)}
+.nav-drop-panel{
+  position:absolute; right:0; top:calc(100% + 6px); min-width:225px; z-index:80;
+  background:var(--card); border:1px solid var(--gold-border); border-radius:12px;
+  padding:6px; box-shadow:0 16px 36px rgba(0,0,0,.42);
+  display:flex; flex-direction:column; gap:3px;
+}
+.nav-drop-group{font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); padding:5px 8px 2px}
+.nav-drop-link{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:6px 9px; border-radius:8px; font-size:12px; font-weight:600;
+  color:var(--ink); text-decoration:none;
+}
+.nav-drop-link:hover{background:var(--gold-soft); color:var(--gold-bright)}
+
 @media print{
   @page{margin:11mm; size:A4}
   body{background:#fff !important; color:#111 !important; font-size:10.5pt}
@@ -197,34 +215,30 @@ th{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--m
   const THEME_KEY = "pf2e-theme";
   const LANG_KEY = "pf2e-lang";
 
-  let currentTheme = (() => {
+  const getTheme = () => {
     try { const t = localStorage.getItem(THEME_KEY); if (t === "dark" || t === "light") return t; } catch(e) {}
     return "dark";
-  })();
-  const getTheme = () => currentTheme;
+  };
   const applyTheme = mode => {
     const clean = mode === "dark" ? "dark" : "light";
-    currentTheme = clean;
     document.documentElement.setAttribute("data-theme", clean);
     try { localStorage.setItem(THEME_KEY, clean); } catch(e) {}
     return clean;
   };
-  applyTheme(currentTheme);
+  applyTheme(getTheme());
 
-  let currentLang = (() => {
+  const getLang = () => {
     try { const l = localStorage.getItem(LANG_KEY); if (l === "en" || l === "fr") return l; } catch(e) {}
     return "fr";
-  })();
-  const getLang = () => currentLang;
+  };
   const applyLang = mode => {
     const clean = mode === "en" ? "en" : "fr";
-    currentLang = clean;
     document.documentElement.lang = clean;
     document.documentElement.setAttribute("data-lang", clean);
     try { localStorage.setItem(LANG_KEY, clean); } catch(e) {}
     return clean;
   };
-  applyLang(currentLang);
+  applyLang(getLang());
 
   const ANCESTRIES = [
     { id: "human", fr: "Humain (le plus courant)", en: "Human (most common)" },
@@ -815,266 +829,6 @@ th{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--m
   };
 
   // =========================================================================
-  // POTENTIELLES VARIANTES : 15 FACETTES OPTIONNELLES (5 × 3 PÔLES, FR & EN)
-  // =========================================================================
-  const VARIANT_FACETS_BY_LANG = {
-    fr: [
-      // === 5 NOUVEAUX PÉCHÉS (PÉCHÉS D'OMBRE) ===
-      {
-        id: "var_trahison", pole: "sin", poleLabel: "🔥 Péché (Variante)", name: "Trahison & Perfidie", title: "Thyméen de Félonie",
-        statName: "Duperie & Discrétion", statAttr: "Dextérité",
-        mark: "Fissures argentées en éclats le long de la nuque et des poignets, sourire toujours trop calme.",
-        passive: "Bonus de circonstance de <strong>+1 en Duperie</strong> pour <em>Feinter</em> ou <em>Créer une diversion</em>, et pour dissimuler une arme légère.",
-        active: "<span class='pf-act'>[1]</span> <strong>Coup Bas Doré (1/jour) :</strong> tente une <em>Feinte</em> avec <strong>+1 circonstance</strong> contre une créature à 30 pieds (DD Perception) ; sur Succès, la cible est <em>Prise au dépourvu (Off-Guard)</em> contre ta prochaine attaque <strong>et</strong> celle d'un allié avant la fin de ton prochain tour.",
-        flaw: "Ne fait jamais pleinement confiance et garde toujours une porte de sortie, quitte à sacrifier un allié pour survivre."
-      },
-      {
-        id: "var_cruaute", pole: "sin", poleLabel: "🔥 Péché (Variante)", name: "Cruauté & Sadisme", title: "Thyméen d'Épine",
-        statName: "Intimidation & Dégâts persistants", statAttr: "Force",
-        mark: "Fissures dentelées rouge braise qui pulsent dès que quelqu'un souffre à proximité.",
-        passive: "Bonus de circonstance de <strong>+1 aux jets d'attaque et d'Intimidation</strong> contre une créature déjà sous 50 % PV, <em>Effrayée</em> ou qui saigne.",
-        active: "<span class='pf-act'>[F]</span> <strong>Sel sur la Plaie (1/jour) :</strong> lorsque tu réussis une Frappe contre une cible déjà blessée, elle subit <strong>1d4 dégâts persistants de saignement ou de mental</strong> (<em>1d6 au niv. 9, 1d8 au niv. 15</em>).",
-        flaw: "Prolonge inutilement un affrontement ou un interrogatoire pour savourer son ascendant."
-      },
-      {
-        id: "var_hubris", pole: "sin", poleLabel: "🔥 Péché (Variante)", name: "Hubris & Blasphème", title: "Thyméen d'Éclipse",
-        statName: "Arcanes / Occultisme & Contre-magie", statAttr: "Intelligence",
-        mark: "Fissures blanc-noir qui semblent absorber la lumière sacrée autour des yeux.",
-        passive: "Bonus de circonstance de <strong>+1 aux sauvegardes</strong> contre les effets <em>Divins</em> et les capacités de Célestes ou de Fiélons.",
-        active: "<span class='pf-act'>[R]</span> <strong>Défi aux Cieux (1/jour) :</strong> lorsqu'un ennemi lance un sort qui te cible à 30 pieds, tu gagnes <strong>+2 circonstance</strong> à ta CA ou sauvegarde contre ce sort ; si le sort échoue, le lanceur est <strong>Stupéfié 1</strong> jusqu'à la fin de son prochain tour.",
-        flaw: "Refuse toute autorité supérieure (dieux, lois, maîtres) et provoque sciemment plus puissant que lui."
-      },
-      {
-        id: "var_fanatisme", pole: "sin", poleLabel: "🔥 Péché (Variante)", name: "Fanatisme & Zèle", title: "Thyméen de Bûcher",
-        statName: "Religion / Volonté & Charge", statAttr: "Constitution",
-        mark: "Stigmates brûlants sur les paumes et le front, regard fiévreux et intransigeant.",
-        passive: "Bonus de circonstance de <strong>+1 en Volonté</strong> contre les effets cherchant à altérer ton allégeance ou ta conviction (<em>Charmé</em>, <em>Contrôlé</em>, <em>Confus</em>).",
-        active: "<span class='pf-act'>[1]</span> <strong>Serment Incandescent (1/jour) :</strong> pendant 1 minute, tu gagnes <strong>+5 pieds de Vitesse</strong> en te rapprochant d'une cible désignée et <strong>+1 statut aux dégâts Feu/Esprit</strong> contre elle, mais subis <strong>−1 circonstance en CA</strong> contre ses alliés.",
-        flaw: "Voit le monde en noir et blanc ; incapable de nuance ou de compromis face à sa cause."
-      },
-      {
-        id: "var_lachete", pole: "sin", poleLabel: "🔥 Péché (Variante)", name: "Lâcheté & Fuite", title: "Thyméen de Brume",
-        statName: "Acrobaties & Évasion", statAttr: "Dextérité",
-        mark: "Fissures pâles presque translucides qui scintillent aux chevilles dès que le danger monte.",
-        passive: "Bonus de circonstance de <strong>+1 en Acrobaties</strong> (<em>Traverser en roulade</em>) et aux tests pour <em>Échapper (Escape)</em>.",
-        active: "<span class='pf-act'>[R]</span> <strong>Sursaut d'Instinct (1/jour) :</strong> lorsque tu subis des dégâts d'une attaque, tu peux immédiatement t'éloigner de la moitié de ta Vitesse sans déclencher de réactions de cet attaquant.",
-        flaw: "Privilégie sa survie immédiate et cède vite la première ligne quand la situation dégénère."
-      },
-
-      // === 5 NOUVELLES VERTUS ===
-      {
-        id: "var_espoir", pole: "virtue", poleLabel: "💎 Vertu (Variante)", name: "Espoir & Foi", title: "Thyméen d'Aube",
-        statName: "Diplomatie & Récupération", statAttr: "Charisme",
-        mark: "Lueur dorée tiède au creux des paumes qui perce doucement l'obscurité.",
-        passive: "Bonus de circonstance de <strong>+1 aux sauvegardes</strong> contre les effets de <em>Peur</em> et de <em>Vide</em>, ainsi qu'aux jets de récupération (<em>Mourant</em>).",
-        active: "<span class='pf-act'>[1]</span> <strong>Lueur d'Aube (1/jour) :</strong> un allié à 30 pieds qui est <em>Mourant</em>, <em>Effrayé</em> ou sous 50 % PV gagne des <strong>PV temporaires égaux à ton niveau + mod. Cha</strong> (1 minute) et <strong>+1 statut</strong> à sa prochaine sauvegarde.",
-        flaw: "S'accroche à des causes perdues et refuse d'admettre qu'une bataille est condamnée."
-      },
-      {
-        id: "var_loyaute", pole: "virtue", poleLabel: "💎 Vertu (Variante)", name: "Loyauté & Serment", title: "Thyméen de Chaîne d'Or",
-        statName: "Athlétisme & Défense d'allié", statAttr: "Constitution",
-        mark: "Anneau de fines fissures dorées autour du poignet droit, tel un serment gravé dans la peau.",
-        passive: "Tant que tu es adjacent à un allié, tu gagnes <strong>+1 circonstance</strong> contre les manœuvres de déplacement forcé (<em>Bousculer</em>, <em>Croche-pied</em>, <em>Repousser</em>).",
-        active: "<span class='pf-act'>[R]</span> <strong>Parole Tenue (1/jour) :</strong> lorsqu'un ennemi attaque un allié adjacent, tu accordes <strong>+2 circonstance à la CA</strong> de cet allié contre cette attaque, et l'attaquant est <em>Pris au dépourvu</em> contre ta prochaine Frappe avant la fin de ton prochain tour.",
-        flaw: "Respecte un serment ou un supérieur même lorsque la parole donnée devient destructrice."
-      },
-      {
-        id: "var_prudence", pole: "virtue", poleLabel: "💎 Vertu (Variante)", name: "Prudence & Prévoyance", title: "Thyméen de Lanterne",
-        statName: "Perception & Survie", statAttr: "Sagesse",
-        mark: "Fissures argentées fines aux tempes qui frémissent à l'approche d'un danger caché.",
-        passive: "Bonus de circonstance de <strong>+1 en Perception</strong> pour repérer pièges et embuscades, et en <strong>Survie</strong> contre les périls naturels.",
-        active: "<span class='pf-act'>[R]</span> <strong>Avertissement Éclair (1/jour) :</strong> lorsqu'un allié à 30 pieds déclenche un piège ou doit tenter un jet de <strong>Réflexes</strong>, tu lui accordes <strong>+2 circonstance</strong> à ce jet de sauvegarde.",
-        flaw: "Planifie à l'excès et freine parfois l'audace du groupe au mauvais moment."
-      },
-      {
-        id: "var_generosite", pole: "virtue", poleLabel: "💎 Vertu (Variante)", name: "Générosité & Don de Soi", title: "Thyméen de Source",
-        statName: "Médecine / Artisanat & Partage", statAttr: "Sagesse",
-        mark: "Fissures d'or liquide sur les avant-bras qui brillent plus fort lorsqu'il offre ou soigne.",
-        passive: "Sortir une potion, un élixir ou un consommable pour le donner ou l'appliquer à un allié ne te coûte pas d'action d'<em>Interagir</em> supplémentaire.",
-        active: "<span class='pf-act'>[1]</span> <strong>Partage de Flamme (1/jour) :</strong> transfère jusqu'à <strong>4 + ton niveau</strong> de tes propres PV à un allié à 15 pieds, qui récupère ce même montant en PV.",
-        flaw: "S'épuise et se prive de ressources vitales pour équiper et soutenir les autres."
-      },
-      {
-        id: "var_liberte", pole: "virtue", poleLabel: "💎 Vertu (Variante)", name: "Liberté & Audace", title: "Thyméen de Vent Doré",
-        statName: "Acrobaties & Mobilité", statAttr: "Dextérité",
-        mark: "Fissures effilées comme des plumes sur les omoplates, démarche légère et insaisissable.",
-        passive: "Bonus de circonstance de <strong>+1 aux tests pour Échapper (Escape)</strong> et aux sauvegardes contre <em>Agrippé</em>, <em>Entravé</em>, <em>Immobilisé</em> ou <em>Paralysé</em>.",
-        active: "<span class='pf-act'>[1]</span> <strong>Briser les Chaînes (1/jour) :</strong> tente un test d'<em>Échapper</em> avec <strong>+2 circonstance</strong> (ou accorde ce bonus à un allié adjacent), suivi d'un <strong>Pas (Step)</strong> gratuit en cas de Succès.",
-        flaw: "Supporte mal les lois, hiérarchies ou plans trop stricts, même quand la discipline protégerait le groupe."
-      },
-
-      // === 5 NOUVELLES ÉMOTIONS BRUTES ===
-      {
-        id: "var_terreur_sacree", pole: "emo", poleLabel: "🌊 Émotion (Variante)", name: "Terreur Sacrée (Sublime)", title: "Thyméen d'Abîme Solaire",
-        statName: "Religion & Intimidation", statAttr: "Charisme",
-        mark: "Pupilles dilatées cerclées d'un anneau d'or aveuglant ; l'air semble plus lourd autour de lui.",
-        passive: "Bonus de circonstance de <strong>+1 aux sauvegardes</strong> contre <em>Aveuglé</em>, <em>Ébloui (Dazzled)</em> et les auras de créatures de niveau supérieur au tien.",
-        active: "<span class='pf-act'>[1]</span> <strong>Éclat Écrasant (1/jour) :</strong> une cible à 30 pieds fait un jet de Vigueur ou Volonté (DD classe/sort) : Échec = <strong>Éblouie (Dazzled)</strong> 1 round (Échec critique = <strong>Éblouie</strong> 1 minute et <strong>Effrayée 1</strong>).",
-        flaw: "Reste fasciné face au grandiose ou cherche inconsciemment à provoquer la sidération chez autrui."
-      },
-      {
-        id: "var_degout", pole: "emo", poleLabel: "🌊 Émotion (Variante)", name: "Dégoût & Rejet", title: "Thyméen de Cendre Pure",
-        statName: "Vigueur & Médecine", statAttr: "Constitution",
-        mark: "Fissures blanc-cendre nettes autour de la mâchoire et des mains, horreur viscérale de la souillure.",
-        passive: "Bonus de circonstance de <strong>+1 en Vigueur</strong> contre les maladies, poisons et l'état <em>Nauséeux (Sickened)</em> (y compris pour t'en débarrasser).",
-        active: "<span class='pf-act'>[1]</span> <strong>Haut-le-Cœur Solaire (1/jour) :</strong> une créature à 30 pieds tente un jet de Vigueur (DD classe/sort) : Échec = <strong>Nauséeuse 1 (Sickened 1)</strong> (Échec critique = <strong>Nauséeuse 2</strong>).",
-        flaw: "Éprouve une révulsion irrationnelle envers ce qu'il juge « impur », malade ou corrompu (surtout les Déchus)."
-      },
-      {
-        id: "var_serenite", pole: "emo", poleLabel: "🌊 Émotion (Variante)", name: "Sérénité & Plénitude", title: "Thyméen de Zénith Calme",
-        statName: "Nature & Médecine", statAttr: "Sagesse",
-        mark: "Halo tiède et diffus autour des épaules, respiration d'une lenteur contagieuse.",
-        passive: "Bonus de circonstance de <strong>+1 en Diplomatie</strong> pour désamorcer une querelle et en <strong>Médecine</strong> (<em>Treat Wounds</em>) hors combat.",
-        active: "<span class='pf-act'>[2]</span> <strong>Onde de Quiétude (1/jour) :</strong> émanation 15 pieds : tous les alliés réduisent <em>Effrayé</em> de <strong>1</strong> et gagnent <strong>+1 statut en Volonté</strong> contre les effets <em>Émotion</em> pendant 1 round.",
-        flaw: "Peut paraître détaché ou trop lent à s'indigner face à une urgence brutale."
-      },
-      {
-        id: "var_solitude", pole: "emo", poleLabel: "🌊 Émotion (Variante)", name: "Solitude & Isolement", title: "Thyméen de Verre Froid",
-        statName: "Discrétion & Survie", statAttr: "Sagesse",
-        mark: "Fissures bleu-or glaciales qui pâlissent dès qu'il y a trop de monde autour de lui.",
-        passive: "Tant qu'aucun allié ne se trouve à 10 pieds de toi, tu gagnes <strong>+1 circonstance en Perception et Discrétion</strong>.",
-        active: "<span class='pf-act'>[1]</span> <strong>Présence Effacée (1/jour) :</strong> si aucun allié n'est adjacent, tu deviens <strong>Masqué (Concealed)</strong> contre les créatures à plus de 15 pieds jusqu'au début de ton prochain tour.",
-        flaw: "S'éloigne du groupe en exploration et répugne à demander de l'aide même en danger."
-      },
-      {
-        id: "var_culpabilite", pole: "emo", poleLabel: "🌊 Émotion (Variante)", name: "Culpabilité & Remords", title: "Thyméen de Bronze Lourd",
-        statName: "Occultisme / Religion & Sacrifice", statAttr: "Constitution",
-        mark: "Fissures sombres comme du bronze oxydé sur les épaules et le dos, tel le poids d'une faute ancienne.",
-        passive: "Bonus de circonstance de <strong>+1 en Volonté</strong> contre la flatterie ou la tentation, et <strong>+1 aux tests d'Aider (Aid)</strong> pour un allié blessé.",
-        active: "<span class='pf-act'>[R]</span> <strong>Poids de la Faute (1/jour) :</strong> lorsqu'un ennemi à 30 pieds inflige un coup critique ou réduit un allié à 0 PV, cet ennemi fait un jet de Volonté (DD classe/sort) : Échec = <strong>Affaibli 1</strong> ou <strong>Stupéfié 1</strong> pendant 1 round (Échec critique = les deux).",
-        flaw: "Se tient responsable de chaque drame du groupe et prend des risques excessifs pour « se racheter »."
-      }
-    ],
-    en: [
-      // === 5 NEW SINS (SHADOW SINS) ===
-      {
-        id: "var_trahison", pole: "sin", poleLabel: "🔥 Sin (Variant)", name: "Betrayal & Perfidy", title: "Thymean of Treachery",
-        statName: "Deception & Stealth", statAttr: "Dexterity",
-        mark: "Splintered silver fissures along the nape and wrists; an unsettlingly calm smile.",
-        passive: "<strong>+1 circumstance bonus to Deception</strong> to <em>Feint</em> or <em>Create a Diversion</em>, and to conceal a light weapon.",
-        active: "<span class='pf-act'>[1]</span> <strong>Gilded Backstab (1/day):</strong> Attempt a <em>Feint</em> with a <strong>+1 circumstance bonus</strong> against a creature within 30 feet (Perception DC); on a Success, the target is <em>Off-Guard</em> to your next attack <strong>and</strong> one ally's next attack before the end of your next turn.",
-        flaw: "Never fully trusts anyone and always keeps an exit open—even at an ally's expense."
-      },
-      {
-        id: "var_cruaute", pole: "sin", poleLabel: "🔥 Sin (Variant)", name: "Cruelty & Sadism", title: "Thymean of Thorns",
-        statName: "Intimidation & Persistent Damage", statAttr: "Strength",
-        mark: "Jagged ember-red fissures that throb whenever someone suffers nearby.",
-        passive: "<strong>+1 circumstance bonus to attacks and Intimidation</strong> against creatures below 50% HP, <em>Frightened</em>, or bleeding.",
-        active: "<span class='pf-act'>[F]</span> <strong>Salt the Wound (1/day):</strong> When you hit an already wounded foe with a Strike, inflict <strong>1d4 persistent bleed or mental damage</strong> (<em>1d6 at Lv 9, 1d8 at Lv 15</em>).",
-        flaw: "Draws out battles or interrogations needlessly just to savor dominance."
-      },
-      {
-        id: "var_hubris", pole: "sin", poleLabel: "🔥 Sin (Variant)", name: "Hubris & Blasphemy", title: "Thymean of Eclipse",
-        statName: "Arcana / Occultism & Countermagic", statAttr: "Intelligence",
-        mark: "Black-and-white fissures around the eyes that seem to drink sacred light.",
-        passive: "<strong>+1 circumstance bonus to saves</strong> against <em>Divine</em> effects and abilities of Celestials or Fiends.",
-        active: "<span class='pf-act'>[R]</span> <strong>Defy the Heavens (1/day):</strong> When a foe casts a spell targeting you within 30 feet, gain <strong>+2 circumstance</strong> to your AC or save against it; if the spell fails, the caster becomes <strong>Stupefied 1</strong> until the end of their next turn.",
-        flaw: "Rejects all higher authority (gods, laws, elders) and deliberately provokes stronger powers."
-      },
-      {
-        id: "var_fanatisme", pole: "sin", poleLabel: "🔥 Sin (Variant)", name: "Fanaticism & Zeal", title: "Thymean of the Pyre",
-        statName: "Religion / Will & Charge", statAttr: "Constitution",
-        mark: "Burning stigmata across palms and brow; feverish, unyielding eyes.",
-        passive: "<strong>+1 circumstance bonus to Will saves</strong> against effects attempting to sway your loyalty or mind (<em>Charmed</em>, <em>Controlled</em>, <em>Confused</em>).",
-        active: "<span class='pf-act'>[1]</span> <strong>Incandescent Vow (1/day):</strong> For 1 minute, gain <strong>+5-foot Speed</strong> moving toward a marked foe and <strong>+1 status bonus to Fire/Spirit damage</strong> against them, but take a <strong>−1 circumstance penalty to AC</strong> against their allies.",
-        flaw: "Sees the world strictly in black and white; incapable of compromise or nuance."
-      },
-      {
-        id: "var_lachete", pole: "sin", poleLabel: "🔥 Sin (Variant)", name: "Cowardice & Flight", title: "Thymean of Mist",
-        statName: "Acrobatics & Evasion", statAttr: "Dexterity",
-        mark: "Pale, nearly translucent fissures flickering around the ankles as danger rises.",
-        passive: "<strong>+1 circumstance bonus to Acrobatics</strong> (<em>Tumble Through</em>) and <em>Escape</em> checks.",
-        active: "<span class='pf-act'>[R]</span> <strong>Survival Bolt (1/day):</strong> When you take damage from an attack, immediately move away up to half your Speed without triggering reactions from that attacker.",
-        flaw: "Puts immediate survival first and abandons the front line when the tide turns."
-      },
-
-      // === 5 NEW VIRTUES ===
-      {
-        id: "var_espoir", pole: "virtue", poleLabel: "💎 Virtue (Variant)", name: "Hope & Faith", title: "Thymean of Daybreak",
-        statName: "Diplomacy & Recovery", statAttr: "Charisma",
-        mark: "Warm golden glow resting in the palms that gently pierces darkness.",
-        passive: "<strong>+1 circumstance bonus to saves</strong> against <em>Fear</em> and <em>Void</em> effects, and to <em>Dying</em> recovery checks.",
-        active: "<span class='pf-act'>[1]</span> <strong>Daybreak Gleam (1/day):</strong> An ally within 30 feet who is <em>Dying</em>, <em>Frightened</em>, or below 50% HP gains <strong>temporary HP equal to your level + Cha mod</strong> (1 minute) and <strong>+1 status</strong> to their next saving throw.",
-        flaw: "Clings to lost causes and refuses to accept when a battle cannot be won."
-      },
-      {
-        id: "var_loyaute", pole: "virtue", poleLabel: "💎 Virtue (Variant)", name: "Loyalty & Oath", title: "Thymean of the Golden Chain",
-        statName: "Athletics & Ally Defense", statAttr: "Constitution",
-        mark: "A ring of fine golden fissures encircling the right wrist like an etched oath.",
-        passive: "While adjacent to an ally, gain <strong>+1 circumstance</strong> against forced movement maneuvers (<em>Shove</em>, <em>Trip</em>, knockback).",
-        active: "<span class='pf-act'>[R]</span> <strong>Oath Kept (1/day):</strong> When a foe attacks an adjacent ally, grant that ally <strong>+2 circumstance to AC</strong> against the attack, and the attacker becomes <em>Off-Guard</em> to your next Strike before the end of your next turn.",
-        flaw: "Honors a vow or leader even when the sworn path turns destructive."
-      },
-      {
-        id: "var_prudence", pole: "virtue", poleLabel: "💎 Virtue (Variant)", name: "Prudence & Foresight", title: "Thymean of the Lantern",
-        statName: "Perception & Survival", statAttr: "Wisdom",
-        mark: "Fine silver fissures at the temples that tingle near hidden hazards.",
-        passive: "<strong>+1 circumstance bonus to Perception</strong> to spot traps and ambushes, and to <strong>Survival</strong> against natural hazards.",
-        active: "<span class='pf-act'>[R]</span> <strong>Flash Warning (1/day):</strong> When an ally within 30 feet triggers a trap or attempts a <strong>Reflex save</strong>, grant them a <strong>+2 circumstance bonus</strong> to that save.",
-        flaw: "Over-plans and occasionally dampens the party's boldness at decisive moments."
-      },
-      {
-        id: "var_generosite", pole: "virtue", poleLabel: "💎 Virtue (Variant)", name: "Generosity & Selflessness", title: "Thymean of the Spring",
-        statName: "Medicine / Crafting & Sharing", statAttr: "Wisdom",
-        mark: "Liquid-gold fissures along the forearms that brighten when giving or healing.",
-        passive: "Drawing a potion, elixir, or consumable specifically to hand to or apply to an ally does not cost an extra <em>Interact</em> action.",
-        active: "<span class='pf-act'>[1]</span> <strong>Shared Flame (1/day):</strong> Transfer up to <strong>4 + your level</strong> of your own HP to an ally within 15 feet, restoring that exact amount of HP to them.",
-        flaw: "Depletes their own vital resources and stamina to equip and sustain others."
-      },
-      {
-        id: "var_liberte", pole: "virtue", poleLabel: "💎 Virtue (Variant)", name: "Freedom & Audacity", title: "Thymean of Golden Wind",
-        statName: "Acrobatics & Mobility", statAttr: "Dexterity",
-        mark: "Feather-thin fissures across the shoulder blades; effortless, elusive stride.",
-        passive: "<strong>+1 circumstance bonus to Escape checks</strong> and to saves against <em>Grabbed</em>, <em>Restrained</em>, <em>Immobilized</em>, or <em>Paralyzed</em>.",
-        active: "<span class='pf-act'>[1]</span> <strong>Break the Chains (1/day):</strong> Attempt an <em>Escape</em> check with <strong>+2 circumstance</strong> (or grant this bonus to an adjacent ally), plus a free <strong>Step</strong> on a Success.",
-        flaw: "Chafes against rules, hierarchies, or rigid plans—even when discipline would protect everyone."
-      },
-
-      // === 5 NEW RAW EMOTIONS ===
-      {
-        id: "var_terreur_sacree", pole: "emo", poleLabel: "🌊 Emotion (Variant)", name: "Sacred Awe (The Sublime)", title: "Thymean of the Solar Abyss",
-        statName: "Religion & Intimidation", statAttr: "Charisma",
-        mark: "Dilated pupils ringed in blinding gold; the air feels heavier around them.",
-        passive: "<strong>+1 circumstance bonus to saves</strong> against <em>Blinded</em>, <em>Dazzled</em>, and auras of higher-level creatures.",
-        active: "<span class='pf-act'>[1]</span> <strong>Overwhelming Radiance (1/day):</strong> A target within 30 feet attempts a Fortitude or Will save (class/spell DC): Failure = <strong>Dazzled</strong> for 1 round (Critical Failure = <strong>Dazzled</strong> 1 minute and <strong>Frightened 1</strong>).",
-        flaw: "Grows transfixed by overwhelming grandeur—or unconsciously tries to awe others into silence."
-      },
-      {
-        id: "var_degout", pole: "emo", poleLabel: "🌊 Emotion (Variant)", name: "Disgust & Revulsion", title: "Thymean of Pure Ash",
-        statName: "Fortitude & Medicine", statAttr: "Constitution",
-        mark: "Crisp ash-white fissures along jaw and hands; visceral revulsion toward corruption.",
-        passive: "<strong>+1 circumstance bonus to Fortitude</strong> against diseases, poisons, and the <em>Sickened</em> condition (including checks to retch/recover).",
-        active: "<span class='pf-act'>[1]</span> <strong>Solar Revulsion (1/day):</strong> A creature within 30 feet attempts a Fortitude save (class/spell DC): Failure = <strong>Sickened 1</strong> (Critical Failure = <strong>Sickened 2</strong>).",
-        flaw: "Feels irrational disgust toward anything deemed 'impure', diseased, or corrupted (especially Fallen)."
-      },
-      {
-        id: "var_serenite", pole: "emo", poleLabel: "🌊 Emotion (Variant)", name: "Serenity & Stillness", title: "Thymean of Calm Zenith",
-        statName: "Nature & Medicine", statAttr: "Wisdom",
-        mark: "Soft, warm glow across the shoulders; contagiously calm breathing.",
-        passive: "<strong>+1 circumstance bonus to Diplomacy</strong> to defuse conflict and to out-of-combat <strong>Medicine</strong> (<em>Treat Wounds</em>).",
-        active: "<span class='pf-act'>[2]</span> <strong>Wave of Stillness (1/day):</strong> 15-ft emanation: allies reduce <em>Frightened</em> by <strong>1</strong> and gain <strong>+1 status to Will saves</strong> against <em>Emotion</em> effects for 1 round.",
-        flaw: "Can seem detached or slow to outrage during a sudden, brutal crisis."
-      },
-      {
-        id: "var_solitude", pole: "emo", poleLabel: "🌊 Emotion (Variant)", name: "Solitude & Isolation", title: "Thymean of Cold Glass",
-        statName: "Stealth & Survival", statAttr: "Wisdom",
-        mark: "Icy blue-gold fissures that dim whenever crowds gather nearby.",
-        passive: "While no ally is within 10 feet of you, gain a <strong>+1 circumstance bonus to Perception and Stealth</strong>.",
-        active: "<span class='pf-act'>[1]</span> <strong>Faded Presence (1/day):</strong> If no ally is adjacent, become <strong>Concealed</strong> to creatures more than 15 feet away until the start of your next turn.",
-        flaw: "Drifts away from the group while exploring and hates asking for help even in danger."
-      },
-      {
-        id: "var_culpabilite", pole: "emo", poleLabel: "🌊 Emotion (Variant)", name: "Guilt & Remorse", title: "Thymean of Heavy Bronze",
-        statName: "Occultism / Religion & Sacrifice", statAttr: "Constitution",
-        mark: "Dark oxidized-bronze fissures across the shoulders and back like the weight of an old sin.",
-        passive: "<strong>+1 circumstance bonus to Will saves</strong> against flattery or temptation, and <strong>+1 to Aid checks</strong> supporting a wounded ally.",
-        active: "<span class='pf-act'>[R]</span> <strong>Weight of Guilt (1/day):</strong> When a foe within 30 feet scores a critical hit or drops an ally to 0 HP, they attempt a Will save (class/spell DC): Failure = <strong>Enfeebled 1</strong> or <strong>Stupefied 1</strong> for 1 round (Critical Failure = both).",
-        flaw: "Blames themselves for every setback and takes reckless risks to 'atone'."
-      }
-    ]
-  };
-
-  // =========================================================================
   // LES DÉCHUS (TEMPLATE PROGRESSIF SELON LE STADE RATÉ + BESTIAIRE)
   // =========================================================================
   const FALLEN_TIERS_BY_LANG = {
@@ -1227,8 +981,6 @@ th{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--m
 
   let activePole = "all";
   let facetSearch = "";
-  let activeVariantPole = "all";
-  let variantSearch = "";
   let activeFeatLvl = "all";
   let showSecret = false;
 
@@ -1287,15 +1039,13 @@ th{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--m
     const INFUSIONS = INFUSIONS_BY_LANG[lang];
     const MANIFS = MANIFESTATIONS_BY_LANG[lang];
     const FACETS = FACETS_BY_LANG[lang];
-    const VARIANT_FACETS = VARIANT_FACETS_BY_LANG[lang];
-    const ALL_FACETS = [...FACETS, ...VARIANT_FACETS];
     const FALLEN_TIERS = FALLEN_TIERS_BY_LANG[lang];
     const NPCS = NPCS_BY_LANG[lang];
     const FEATS = FEATS_BY_LANG[lang];
 
     const ancObj = ANCESTRIES.find(a => a.id === genAncId) || ANCESTRIES[0];
     const ancLabel = en ? ancObj.en : ancObj.fr;
-    const fObj = ALL_FACETS.find(f => f.id === genFacetId) || FACETS[0];
+    const fObj = FACETS.find(f => f.id === genFacetId) || FACETS[0];
     const stObj = GEN_STAGES.find(s => s.id === genStageId) || GEN_STAGES[1];
     const infObj = INFUSIONS.find(x => x.id === genInfusionId) || INFUSIONS[0];
     const manObj = MANIFS.find(x => x.id === genManifId) || MANIFS[0];
@@ -1322,29 +1072,30 @@ th{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--m
       return (f.name + " " + f.title + " " + f.statName + " " + f.statAttr + " " + f.passive + " " + f.active).toLowerCase().includes(q);
     });
 
-    const vq = variantSearch.trim().toLowerCase();
-    const visibleVariants = VARIANT_FACETS.filter(f => {
-      if (activeVariantPole !== "all" && f.pole !== activeVariantPole) return false;
-      if (!vq) return true;
-      return (f.name + " " + f.title + " " + f.statName + " " + f.statAttr + " " + f.passive + " " + f.active).toLowerCase().includes(vq);
-    });
-
     const visibleFeats = FEATS.filter(f => activeFeatLvl === "all" || String(f.lvl) === activeFeatLvl);
 
     document.getElementById("root").innerHTML = `
       <header class="topbar no-print">
         <div class="topbar-in">
-          <a class="brand" href="../index.html" title="${en ? "Back to Home" : "Retour à l'accueil"}"><span class="logo-p2">P2</span><span>${en ? "✦ The Thymeans — Versatile Heritage (PF2e Remaster)" : "✦ Les Thyméens — Héritage Polyvalent (PF2e Remaster)"}</span></a>
+          <a class="brand" href="../index.html" title="${en ? "Back to Home" : "Retour à l'accueil"}"><span class="logo-p2">P2</span><span>${en ? "✦ The Thymeans" : "✦ Les Thyméens"}</span></a>
           <div class="top-actions">
-            <button type="button" class="btn" id="themeBtn">${themeLabel}</button>
-            <button type="button" class="btn" id="langBtn" title="${en ? "Passer en français" : "Switch to English"}">${en ? "🌐 EN" : "🌐 FR"}</button>
-            <a class="btn btn-xs" href="../oneshots/noble_disparu/scenario_noble_disparu.html">${en ? "📜 GM Scenario ↗" : "📜 Scénario MJ ↗"}</a>
-            <a class="btn btn-xs" href="../oneshots/noble_disparu/fiches_pnj_oneshot.html">${en ? "🎭 NPC Sheets ↗" : "🎭 Fiches PNJ ↗"}</a>
-            <a class="btn btn-xs" href="../oneshots/noble_disparu/equipes_joueurs.html">${en ? "🧙 Player Parties ↗" : "🧙 Équipes PJ ↗"}</a>
-            <a class="btn btn-xs" href="../oneshots/noble_disparu/boss_solar_agonisant.html">${en ? "Boss: Fallen Solar ↗" : "Boss : Solar Déchu ↗"}</a>
-            <a class="btn btn-xs" href="../../pf2e_compendium/guide_demons_daemons_diables_pf2e.html">${en ? "Fiends Guide ↗" : "Guide Fiélons ↗"}</a>
-            <a class="btn btn-xs" href="../../pf2e_compendium/guide_traits_pf2e.html">${en ? "561 Traits ↗" : "561 Traits ↗"}</a>
-            <button type="button" class="btn btn-gold" id="printBtn">${en ? "🖨 Print" : "🖨 Imprimer"}</button>
+            <button type="button" class="btn btn-xs" id="themeBtn">${themeLabel}</button>
+            <button type="button" class="btn btn-xs" id="langBtn" title="${en ? "Passer en français" : "Switch to English"}">${en ? "🌐 EN" : "🌐 FR"}</button>
+            <details class="nav-drop">
+              <summary class="btn btn-xs">📜 Menu ▾</summary>
+              <div class="nav-drop-panel" role="menu">
+                <div class="nav-drop-group">One-Shot</div>
+                <a class="nav-drop-link" href="../oneshots/noble_disparu/scenario_noble_disparu.html"><span>${en ? "📜 GM Scenario" : "📜 Scénario MJ"}</span><span>↗</span></a>
+                <a class="nav-drop-link" href="../oneshots/noble_disparu/fiches_pnj_oneshot.html"><span>${en ? "🎭 NPC Sheets" : "🎭 Fiches PNJ"}</span><span>↗</span></a>
+                <a class="nav-drop-link" href="../oneshots/noble_disparu/equipes_joueurs.html"><span>${en ? "🧙 Player Parties" : "🧙 Équipes PJ"}</span><span>↗</span></a>
+                <a class="nav-drop-link" href="../oneshots/noble_disparu/boss_solar_agonisant.html"><span>${en ? "☀ Boss: Fallen Solar" : "☀ Boss : Solar Déchu"}</span><span>↗</span></a>
+                <div class="nav-drop-group">${en ? "PF2e Guides" : "Guides PF2e"}</div>
+                <a class="nav-drop-link" href="../../pf2e_compendium/guide_demons_daemons_diables_pf2e.html"><span>${en ? "Fiends Guide" : "Guide Fiélons"}</span><span>↗</span></a>
+                <a class="nav-drop-link" href="../../pf2e_compendium/guide_traits_pf2e.html"><span>561 Traits</span><span>↗</span></a>
+                <a class="nav-drop-link" href="../index.html"><span>${en ? "🏠 Sessions Home" : "🏠 Accueil Sessions"}</span><span>↗</span></a>
+              </div>
+            </details>
+            <button type="button" class="btn btn-xs btn-gold" id="printBtn">${en ? "🖨 Print" : "🖨 Imprimer"}</button>
           </div>
         </div>
       </header>
@@ -1387,7 +1138,6 @@ th{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--m
           <a class="btn btn-xs" href="#sec-infusion">${en ? "✦ Infusion & Manifestation" : "✦ Infusion & Manifestation"}</a>
           <a class="btn btn-xs" href="#sec-culture">${en ? "🏛 Culture & Heritage" : "🏛 Culture & Héritage"}</a>
           <a class="btn btn-xs" href="#sec-facets">${en ? "💎 21 Facets" : "💎 21 Facettes"}</a>
-          <a class="btn btn-xs" href="#sec-variants">${en ? "✨ Potential Variants (15)" : "✨ Potentielles Variantes (15)"}</a>
           <a class="btn btn-xs" href="#sec-fallen">${en ? "☠ The Fallen" : "☠ Les Déchus"}</a>
           <a class="btn btn-xs" href="#sec-feats">${en ? "📜 14 Feats" : "📜 14 Dons"}</a>
           <a class="btn btn-xs btn-gold" href="#sec-generator">${en ? "🎲 Generator" : "🎲 Générateur"}</a>
@@ -1716,43 +1466,6 @@ th{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--m
           </div>
         </section>
 
-        <!-- SECTION 5B : POTENTIELLES VARIANTES (15 FACETTES OPTIONNELLES) -->
-        <section class="card" id="sec-variants" style="border-style:dashed;border-color:var(--solar-bd)">
-          <h2 class="sec-title" style="color:var(--solar)">
-            <span>${en ? "✨ Potential Variants — 15 Optional Facets (5 Sins • 5 Virtues • 5 Emotions)" : "✨ Potentielles Variantes — 15 Facettes Optionnelles (5 Péchés • 5 Vertus • 5 Émotions)"}</span>
-            <span class="stat-sub">${visibleVariants.length} / ${VARIANT_FACETS.length} ${en ? "shown" : "affichées"}</span>
-          </h2>
-          <p class="entry-desc" style="margin-bottom:12px">
-            ${en
-              ? `Optional expansion pool kept separate from the <strong>21 core Facets</strong>: Shadow Sins, additional Virtues, and rarer Raw Emotions—all balanced for PF2e Remaster and selectable inside the Generator below if your table wants to test or adopt them.`
-              : `Réserve d'extensions optionnelles gardée à part des <strong>21 Facettes de base</strong> : Péchés d'ombre, Vertus complémentaires et Émotions brutes plus rares — toutes calibrées PF2e Remaster et déjà testables dans le Générateur ci-dessous si ta table souhaite les adopter.`}
-          </p>
-          <div class="filter-row no-print">
-            <button type="button" class="btn filter-btn ${activeVariantPole === "all" ? "active" : ""}" data-vpole="all">${en ? "All Variants (15)" : "Toutes Variantes (15)"}</button>
-            <button type="button" class="btn filter-btn ${activeVariantPole === "sin" ? "active" : ""}" data-vpole="sin">${en ? "🔥 5 Shadow Sins" : "🔥 5 Péchés d'ombre"}</button>
-            <button type="button" class="btn filter-btn ${activeVariantPole === "virtue" ? "active" : ""}" data-vpole="virtue">${en ? "💎 5 Virtues" : "💎 5 Vertus"}</button>
-            <button type="button" class="btn filter-btn ${activeVariantPole === "emo" ? "active" : ""}" data-vpole="emo">${en ? "🌊 5 Raw Emotions" : "🌊 5 Émotions"}</button>
-            <input type="text" id="variantSearchInput" value="${esc(variantSearch)}" placeholder="${en ? "Filter variants by name, stat, keyword..." : "Filtrer les variantes par nom, stat, mot-clé..."}" style="margin-left:auto;min-width:210px;padding:5px 10px;font-size:12.5px">
-          </div>
-          <div class="grid-3">
-            ${visibleVariants.map(f => `
-              <article class="entry-card ${f.pole}" style="border-style:dashed">
-                <div class="entry-head">
-                  <div>
-                    <div class="entry-title">${esc(f.name)}</div>
-                    <div class="stat-sub">${esc(f.title)}</div>
-                  </div>
-                  <span class="pill pill-${f.pole}">${esc(f.poleLabel)}</span>
-                </div>
-                <div class="stat-sub" style="color:var(--gold-bright);font-weight:700">📈 ${en ? "Stage Stat:" : "Stat de Stade :"} ${esc(f.statName)} (${esc(f.statAttr)})</div>
-                <p class="entry-meta" style="margin:0"><strong>${en ? "Fissure mark:" : "Marque de fissure :"}</strong> ${esc(f.mark)}</p>
-                <p class="entry-desc"><strong>${en ? "Passive:" : "Passif :"}</strong> ${f.passive}</p>
-                <p class="entry-desc"><strong>${en ? "Power:" : "Pouvoir :"}</strong> ${f.active}</p>
-                <p class="entry-meta" style="margin:0;border-top:1px solid var(--border);padding-top:5px"><strong>${en ? "RP Flaw:" : "Faille RP :"}</strong> ${esc(f.flaw)}</p>
-              </article>`).join("")}
-          </div>
-        </section>
-
         <!-- SECTION 6 : LES DÉCHUS (TEMPLATE PF2E + BESTIAIRE) -->
         <section class="card" id="sec-fallen" style="border-color:var(--fallen-bd)">
           <h2 class="sec-title" style="color:var(--fallen)">
@@ -1866,14 +1579,9 @@ th{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--m
               <input id="genLvl" type="number" min="-1" max="20" value="${lvlNum}">
             </div>
             <div class="gen-field">
-              <label for="genFacet">${en ? "Facet (21 Core + 15 Variants)" : "Facette (21 Base + 15 Variantes)"}</label>
+              <label for="genFacet">${en ? "Facet (21)" : "Facette (21)"}</label>
               <select id="genFacet">
-                <optgroup label="${en ? "21 Core Facets" : "21 Facettes de base"}">
-                  ${FACETS.map(f => `<option value="${f.id}" ${f.id === genFacetId ? "selected" : ""}>${esc(f.poleLabel)} — ${esc(f.name)}</option>`).join("")}
-                </optgroup>
-                <optgroup label="${en ? "15 Potential Variants" : "15 Potentielles Variantes"}">
-                  ${VARIANT_FACETS.map(f => `<option value="${f.id}" ${f.id === genFacetId ? "selected" : ""}>✨ ${esc(f.poleLabel)} — ${esc(f.name)}</option>`).join("")}
-                </optgroup>
+                ${FACETS.map(f => `<option value="${f.id}" ${f.id === genFacetId ? "selected" : ""}>${esc(f.poleLabel)} — ${esc(f.name)}</option>`).join("")}
               </select>
             </div>
             ${isInfused ? `
@@ -1963,6 +1671,11 @@ th{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--m
       render();
     });
     document.getElementById("printBtn").addEventListener("click", () => window.print());
+    if (!window._navDropBound) {
+      window._navDropBound = true;
+      document.addEventListener("click", (e) => { document.querySelectorAll(".nav-drop[open]").forEach(d => { if (!d.contains(e.target)) d.removeAttribute("open"); }); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".nav-drop[open]").forEach(d => d.removeAttribute("open")); });
+    }
     document.getElementById("secretBtn").addEventListener("click", () => { showSecret = !showSecret; render(); });
 
     document.querySelectorAll("[data-pole]").forEach(btn => {
@@ -1975,19 +1688,6 @@ th{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--m
         facetSearch = e.target.value;
         render();
         const el = document.getElementById("facetSearchInput");
-        if (el) { el.focus(); el.setSelectionRange(pos, pos); }
-      });
-    }
-    document.querySelectorAll("[data-vpole]").forEach(btn => {
-      btn.addEventListener("click", () => { activeVariantPole = btn.getAttribute("data-vpole"); render(); });
-    });
-    const vSearch = document.getElementById("variantSearchInput");
-    if (vSearch) {
-      vSearch.addEventListener("input", e => {
-        const pos = e.target.selectionStart;
-        variantSearch = e.target.value;
-        render();
-        const el = document.getElementById("variantSearchInput");
         if (el) { el.focus(); el.setSelectionRange(pos, pos); }
       });
     }

@@ -227,6 +227,24 @@ h1{
 .ref-modal-desc{font-size:13.5px; color:var(--ink-soft); line-height:1.58; margin:10px 0 14px}
 .ref-modal-links{display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; border-top:1px solid var(--border); padding-top:12px}
 
+.nav-drop{position:relative; display:inline-block}
+.nav-drop>summary{list-style:none}
+.nav-drop>summary::-webkit-details-marker{display:none}
+.nav-drop[open]>summary{border-color:var(--gold, var(--gold-bright)); background:var(--gold-soft); color:var(--gold-bright)}
+.nav-drop-panel{
+  position:absolute; right:0; top:calc(100% + 6px); min-width:230px; z-index:80;
+  background:var(--card); border:1px solid var(--gold-border); border-radius:12px;
+  padding:6px; box-shadow:0 16px 36px rgba(0,0,0,.42);
+  display:flex; flex-direction:column; gap:3px;
+}
+.nav-drop-group{font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); padding:5px 8px 2px}
+.nav-drop-link{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:6px 9px; border-radius:8px; font-size:12px; font-weight:600;
+  color:var(--ink); text-decoration:none;
+}
+.nav-drop-link:hover{background:var(--gold-soft); color:var(--gold-bright)}
+
 @media print{
   @page{margin:11mm; size:A4}
   body{background:#fff !important; color:#111 !important; font-size:10.5pt}
@@ -747,29 +765,27 @@ h1{
     document.getElementById("root").innerHTML = `
       <header class="topbar no-print">
         <div class="topbar-in">
-          <a class="brand" href="../../index.html" title="${en ? "Back to Home" : "Retour à l'accueil"}"><span class="logo-p2">P2</span><span>${en ? "☀ One-Shot: The Missing Noble — Final Boss" : "☀ One-Shot : Le Noble Disparu — Boss Final"}</span></a>
+          <a class="brand" href="../../index.html" title="${en ? "Back to Home" : "Retour à l'accueil"}"><span class="logo-p2">P2</span><span>${en ? "☀ Boss: Dying Solar" : "☀ Boss : Solar Agonisant"}</span></a>
           <div class="top-actions">
-            <span class="pill pill-solar">Round ${round}</span>
-            <button type="button" class="btn btn-xs" id="nextRoundBtn">${
-              bleedActive
-                ? (en ? "Next Turn (-5 Drain)" : "Tour suivant (-5 Saignée)")
-                : (en ? "Next Turn (+1 Round)" : "Tour suivant (+1 Round)")
-            }</button>
-            <button type="button" class="btn" id="labelModeBtn" title="${en ? "Toggle between full words and abbreviations" : "Basculer entre mots complets et abréviations"}">${
-              abbr
-                ? (en ? "🔤 Full Words" : "🔤 Mots complets")
-                : (en ? "🔤 Abbreviations" : "🔤 Abréviations")
-            }</button>
-            <button type="button" class="btn" id="themeBtn">${themeLabel}</button>
-            <button type="button" class="btn" id="langBtn" title="${en ? "Passer en français" : "Switch to English"}">${en ? "🌐 EN" : "🌐 FR"}</button>
-            <a class="btn btn-xs" href="./scenario_noble_disparu.html">${en ? "📜 GM Scenario ↗" : "📜 Scénario MJ ↗"}</a>
-            <a class="btn btn-xs" href="./fiches_pnj_oneshot.html">${en ? "🎭 NPC Sheets ↗" : "🎭 Fiches PNJ ↗"}</a>
-            <a class="btn btn-xs" href="./equipes_joueurs.html">${en ? "🧙 Player Parties ↗" : "🧙 Équipes PJ ↗"}</a>
-            <a class="btn btn-xs" href="../../univers/ascendance_thymeens.html">${en ? "The Thymeans ↗" : "Les Thyméens ↗"}</a>
-            <a class="btn btn-xs" href="../../../pf2e_compendium/guide_traits_pf2e.html" target="_blank" rel="noopener">561 Traits ↗</a>
-            <a class="btn btn-xs" href="../../../pf2e_compendium/dictionnaire_mj_pf2e.html" target="_blank" rel="noopener">${en ? "Dictionary ↗" : "Dictionnaire ↗"}</a>
-            <a class="btn btn-xs" href="../../../pf2e_compendium/ultimate_pathfinder_2e_encyclopedia_en.html#skills" target="_blank" rel="noopener">${en ? "Skills ↗" : "Compétences ↗"}</a>
-            <button type="button" class="btn btn-gold" id="printBtn">${en ? "🖨 Print" : "🖨 Imprimer"}</button>
+            <button type="button" class="btn btn-xs" id="themeBtn">${themeLabel}</button>
+            <button type="button" class="btn btn-xs" id="langBtn" title="${en ? "Passer en français" : "Switch to English"}">${en ? "🌐 EN" : "🌐 FR"}</button>
+            <details class="nav-drop">
+              <summary class="btn btn-xs">📜 Menu ▾</summary>
+              <div class="nav-drop-panel" role="menu">
+                <div class="nav-drop-group">One-Shot</div>
+                <a class="nav-drop-link" href="./scenario_noble_disparu.html"><span>${en ? "📜 GM Scenario" : "📜 Scénario MJ"}</span><span>↗</span></a>
+                <a class="nav-drop-link" href="./fiches_pnj_oneshot.html"><span>${en ? "🎭 NPC Sheets" : "🎭 Fiches PNJ"}</span><span>↗</span></a>
+                <a class="nav-drop-link" href="./equipes_joueurs.html"><span>${en ? "🧙 Player Parties" : "🧙 Équipes PJ"}</span><span>↗</span></a>
+                <a class="nav-drop-link" href="../../univers/ascendance_thymeens.html"><span>${en ? "✦ The Thymeans" : "✦ Les Thyméens"}</span><span>↗</span></a>
+                <a class="nav-drop-link" href="./memo_tour_mj.html"><span>${en ? "🎲 GM Turn Memo" : "🎲 Mémo Tour MJ"}</span><span>↗</span></a>
+                <div class="nav-drop-group">${en ? "PF2e Guides" : "Guides PF2e"}</div>
+                <a class="nav-drop-link" href="../../../pf2e_compendium/guide_traits_pf2e.html" target="_blank" rel="noopener"><span>561 Traits</span><span>↗</span></a>
+                <a class="nav-drop-link" href="../../../pf2e_compendium/dictionnaire_mj_pf2e.html" target="_blank" rel="noopener"><span>${en ? "GM Dictionary" : "Dictionnaire MJ"}</span><span>↗</span></a>
+                <a class="nav-drop-link" href="../../../pf2e_compendium/ultimate_pathfinder_2e_encyclopedia_en.html#skills" target="_blank" rel="noopener"><span>${en ? "Skills &amp; Encyc." : "Compétences &amp; Encyc."}</span><span>↗</span></a>
+                <a class="nav-drop-link" href="../../index.html"><span>${en ? "🏠 Sessions Home" : "🏠 Accueil Sessions"}</span><span>↗</span></a>
+              </div>
+            </details>
+            <button type="button" class="btn btn-xs btn-gold" id="printBtn">${en ? "🖨 Print" : "🖨 Imprimer"}</button>
           </div>
         </div>
       </header>
@@ -808,7 +824,7 @@ h1{
           </div>
         </section>
 
-        <!-- Scaling Mode Bar -->
+        <!-- Scaling Mode & Combat Toolbar -->
         <section class="mode-bar no-print">
           <div class="mode-btns">
             ${Object.values(PRESETS).map(pr => `
@@ -816,7 +832,20 @@ h1{
                 ${esc(en ? pr.labelEn : pr.label)}
               </button>`).join("")}
           </div>
-          <div class="stat-sub">${esc(en ? P.tipEn : P.tip)}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+            <span class="pill pill-solar">Round ${round}</span>
+            <button type="button" class="btn btn-xs" id="nextRoundBtn">${
+              bleedActive
+                ? (en ? "Next Turn (-5 Drain)" : "Tour suivant (-5 Saignée)")
+                : (en ? "Next Turn (+1 Round)" : "Tour suivant (+1 Round)")
+            }</button>
+            <button type="button" class="btn btn-xs" id="labelModeBtn" title="${en ? "Toggle between full words and abbreviations" : "Basculer entre mots complets et abréviations"}">${
+              abbr
+                ? (en ? "🔤 Full Words" : "🔤 Mots complets")
+                : (en ? "🔤 Abbreviations" : "🔤 Abréviations")
+            }</button>
+          </div>
+          <div class="stat-sub" style="flex-basis:100%">${esc(en ? P.tipEn : P.tip)}</div>
         </section>
 
         <!-- Live Combat Dashboard -->
@@ -1235,6 +1264,11 @@ h1{
 
     const printBtn = document.getElementById("printBtn");
     if (printBtn) printBtn.addEventListener("click", () => window.print());
+    if (!window._navDropBound) {
+      window._navDropBound = true;
+      document.addEventListener("click", (e) => { document.querySelectorAll(".nav-drop[open]").forEach(d => { if (!d.contains(e.target)) d.removeAttribute("open"); }); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".nav-drop[open]").forEach(d => d.removeAttribute("open")); });
+    }
 
     document.querySelectorAll("[data-mode]").forEach(b => {
       b.addEventListener("click", () => {
