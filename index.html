@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8c2323">
-<title>PF2e Sessions — Tableau de Bord Privé du MJ</title>
+<title>PF2e Sessions — Site MJ &amp; Bibliothèque de One-Shots</title>
 <style>
 :root{
   color-scheme:light;
@@ -12,7 +12,10 @@
   --topbar-bg:rgba(235,227,212,.95);
   --border:#d4c7b2; --ink:#26211c; --ink-strong:#14100d; --ink-soft:#3f372e; --mute:#665c4e;
   --gold:#8c2323; --gold-bright:#a82a2a; --gold-soft:rgba(140,35,35,.10); --gold-border:rgba(140,35,35,.38);
-  --ok:#047857; --warn:#b45309; --info:#0369a1; --purple:#6d28d9;
+  --ok:#047857; --ok-soft:rgba(4,120,87,.10); --ok-bd:rgba(4,120,87,.38);
+  --warn:#b45309; --warn-soft:rgba(180,83,9,.11); --warn-bd:rgba(180,83,9,.40);
+  --info:#0369a1; --info-soft:rgba(3,105,161,.10); --info-bd:rgba(3,105,161,.38);
+  --purple:#6d28d9; --purple-soft:rgba(109,40,217,.10); --purple-bd:rgba(109,40,217,.38);
   --shadow:0 4px 16px rgba(48,36,20,.08),0 1px 3px rgba(48,36,20,.06);
 }
 html[data-theme="dark"]{
@@ -21,7 +24,10 @@ html[data-theme="dark"]{
   --topbar-bg:rgba(13,15,19,.95);
   --border:#303845; --ink:#e2e7ee; --ink-strong:#f8fafc; --ink-soft:#cbd5e1; --mute:#9aa3af;
   --gold:#d89a58; --gold-bright:#ebb270; --gold-soft:rgba(216,154,88,.15); --gold-border:rgba(216,154,88,.48);
-  --ok:#34d399; --warn:#fbbf24; --info:#38bdf8; --purple:#c084fc;
+  --ok:#34d399; --ok-soft:rgba(52,211,153,.13); --ok-bd:rgba(52,211,153,.40);
+  --warn:#fbbf24; --warn-soft:rgba(251,191,36,.13); --warn-bd:rgba(251,191,36,.42);
+  --info:#38bdf8; --info-soft:rgba(56,189,248,.13); --info-bd:rgba(56,189,248,.40);
+  --purple:#c084fc; --purple-soft:rgba(192,132,252,.13); --purple-bd:rgba(192,132,252,.40);
   --shadow:0 16px 36px rgba(0,0,0,.32);
 }
 *{box-sizing:border-box}
@@ -30,12 +36,16 @@ body{
   font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   transition:background-color .2s ease, color .2s ease;
 }
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.88em; font-weight:700;
+  background:var(--bg-deep); border:1px solid var(--border); padding:1px 6px; border-radius:5px; color:var(--ink-strong);
+}
 .topbar{
   position:sticky; top:0; z-index:40; background:var(--topbar-bg);
   backdrop-filter:blur(8px); border-bottom:1px solid var(--border);
 }
 .topbar-in{
-  max-width:1060px; margin:0 auto; padding:11px 16px;
+  max-width:1120px; margin:0 auto; padding:10px 16px;
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
 }
 .brand{
@@ -46,31 +56,76 @@ body{
   width:34px; height:34px; border-radius:9px; flex-shrink:0;
   background:#8c2323; border:1.5px solid #d89a58; color:#fdfbf6;
   display:flex; align-items:center; justify-content:center;
-  font-family:Cinzel,Georgia,serif; font-weight:800; font-size:14px;
+  font-family:Cinzel,Georgia,serif; font-weight:800; font-size:13.5px;
 }
+.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .btn{
   font:600 12.5px/1.2 inherit; padding:7px 12px; border-radius:9px; cursor:pointer;
   background:var(--card); border:1px solid var(--border); color:var(--ink);
   transition:.15s; text-decoration:none; display:inline-flex; align-items:center; gap:6px;
 }
 .btn:hover{border-color:var(--gold); color:var(--gold-bright)}
-.btn-gold{background:var(--gold-soft); border-color:var(--gold-border); color:var(--gold-bright); font-weight:700}
+.btn.active,.btn-gold{background:var(--gold-soft); border-color:var(--gold-border); color:var(--gold-bright); font-weight:700}
+.btn-xs{font-size:12px; padding:5px 10px; border-radius:8px}
 
-main{max-width:1060px; margin:0 auto; padding:20px 16px 56px}
+main{max-width:1120px; margin:0 auto; padding:20px 16px 60px}
 .hero{
-  background:linear-gradient(135deg, var(--card) 0%, var(--card-alt) 62%, var(--gold-soft) 100%);
+  background:linear-gradient(135deg, var(--card) 0%, var(--card-alt) 60%, var(--gold-soft) 100%);
   border:1px solid var(--gold-border); border-radius:16px;
-  padding:20px 22px; box-shadow:var(--shadow); margin-bottom:22px;
+  padding:20px 22px; box-shadow:var(--shadow); margin-bottom:18px;
 }
 h1{margin:0; font-family:Cinzel,Georgia,serif; font-size:clamp(1.5rem,4vw,2.15rem); color:var(--ink-strong)}
-.hero p{margin:7px 0 0; color:var(--ink-soft); font-size:14px; max-width:780px}
+.hero p{margin:8px 0 0; color:var(--ink-soft); font-size:14px; max-width:820px}
+
+.stats-row{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:14px}
+@media (max-width:760px){.stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat-tile{
+  background:var(--card); border:1px solid var(--border); border-radius:11px; padding:10px 12px;
+}
+.stat-val{font-family:Cinzel,Georgia,serif; font-size:1.25rem; font-weight:800; color:var(--gold-bright)}
+.stat-lbl{font-size:11.5px; color:var(--mute); font-weight:600}
+
+.toolbar{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+  background:var(--card); border:1px solid var(--border); border-radius:13px; padding:10px 12px;
+  margin-bottom:20px; box-shadow:var(--shadow);
+}
+.tab-group{display:flex; flex-wrap:wrap; gap:6px}
+.search-input{
+  font:500 13px/1.2 inherit; color:var(--ink-strong); background:var(--card-alt);
+  border:1px solid var(--border); border-radius:9px; padding:7px 11px; min-width:220px; flex:1; max-width:300px;
+}
+.search-input:focus{outline:none; border-color:var(--gold)}
 
 .sec-title{
-  font-family:Cinzel,Georgia,serif; font-size:1.12rem; font-weight:700; color:var(--gold);
-  border-bottom:1px solid var(--border); padding-bottom:6px; margin:24px 0 12px;
+  font-family:Cinzel,Georgia,serif; font-size:1.15rem; font-weight:700; color:var(--gold);
+  border-bottom:1px solid var(--border); padding-bottom:6px; margin:24px 0 13px;
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
 }
-.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:12px}
+.sec-title:first-of-type{margin-top:8px}
+
+/* One-Shot Library Card */
+.os-card{
+  background:var(--card); border:1px solid var(--gold-border); border-radius:15px;
+  padding:18px 20px; box-shadow:var(--shadow); margin-bottom:14px;
+  display:flex; flex-direction:column; gap:12px;
+}
+.os-head{display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px}
+.os-title{font-family:Cinzel,Georgia,serif; font-weight:800; font-size:1.22rem; color:var(--ink-strong); margin:0}
+.os-sub{font-size:13px; color:var(--ink-soft); margin:4px 0 0; line-height:1.5; max-width:860px}
+.meta-row{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.res-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:9px}
+.res-link{
+  display:flex; flex-direction:column; gap:3px; padding:11px 13px; border-radius:11px;
+  background:var(--card-alt); border:1px solid var(--border); text-decoration:none; color:var(--ink);
+  transition:.15s;
+}
+.res-link:hover{border-color:var(--gold); transform:translateY(-1px)}
+.res-link.primary{border-color:var(--gold-border); background:var(--gold-soft)}
+.res-name{font-weight:700; font-size:13.5px; color:var(--ink-strong)}
+.res-note{font-size:12px; color:var(--mute); line-height:1.4}
+
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:12px}
 .nav-card{
   display:flex; flex-direction:column; justify-content:space-between; gap:8px;
   padding:15px 16px; border-radius:13px; background:var(--card); border:1px solid var(--border);
@@ -78,14 +133,21 @@ h1{margin:0; font-family:Cinzel,Georgia,serif; font-size:clamp(1.5rem,4vw,2.15re
 }
 .nav-card:hover{border-color:var(--gold); transform:translateY(-2px)}
 .nav-card.featured{border-color:var(--gold-border); background:linear-gradient(135deg, var(--card), var(--gold-soft))}
+.nav-card.placeholder{border-style:dashed; background:var(--card-alt); cursor:default}
+.nav-card.placeholder:hover{transform:none; border-color:var(--border)}
 .nav-head{display:flex; align-items:center; justify-content:space-between; gap:8px}
 .nav-title{font-family:Cinzel,Georgia,serif; font-weight:700; font-size:15px; color:var(--ink-strong)}
 .nav-desc{font-size:13px; color:var(--mute); margin:0; line-height:1.45}
+
 .pill{
   font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px;
   background:var(--bg-deep); border:1px solid var(--border); color:var(--mute); white-space:nowrap;
 }
 .pill-gold{background:var(--gold-soft); border-color:var(--gold-border); color:var(--gold-bright)}
+.pill-ok{background:var(--ok-soft); border-color:var(--ok-bd); color:var(--ok)}
+.pill-info{background:var(--info-soft); border-color:var(--info-bd); color:var(--info)}
+.pill-purple{background:var(--purple-soft); border-color:var(--purple-bd); color:var(--purple)}
+
 footer{
   margin-top:34px; text-align:center; font-size:12px; color:var(--mute);
   border-top:1px solid var(--border); padding-top:16px;
@@ -93,139 +155,286 @@ footer{
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="topbar-in">
-    <div class="brand"><span class="logo">MJ</span> <span data-en="PF2e Sessions — Private GM Hub">PF2e Sessions — Espace Privé MJ</span></div>
-    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-      <a class="btn btn-gold" href="../pf2e_compendium/index.html" data-en="📚 Open Compendium ↗">📚 Ouvrir Compendium ↗</a>
-      <button type="button" class="btn" id="langBtn"></button>
-      <button type="button" class="btn" id="themeBtn"></button>
-    </div>
-  </div>
-</header>
-
-<main>
-  <section class="hero">
-    <h1 data-en="🔒 Private GM Dashboard — Sessions &amp; Campaigns">🔒 Tableau de Bord Privé MJ — Sessions &amp; Campagnes</h1>
-    <p data-en="Dedicated private repository for scenarios, bosses, secret lore, and campaign notes (separated from the public player compendium to prevent spoilers).">Dépôt privé dédié aux scénarios, boss, secrets d'univers et notes de séances (séparé du compendium public des joueurs pour un vrai anti-spoil).</p>
-  </section>
-
-  <h2 class="sec-title">
-    <span data-en="📜 One-Shot 01 — The Missing Second Prince">📜 One-Shot 01 — Le Second Prince Disparu</span>
-    <span class="pill pill-gold" data-en="Level 3 • 5 Acts">Niveau 3 • 5 Actes</span>
-  </h2>
-  <div class="grid">
-    <a class="nav-card featured" href="./oneshot_noble_disparu/scenario_noble_disparu.html">
-      <div class="nav-head"><span class="nav-title" data-en="📜 GM Scenario: The Missing Second Prince">📜 Scénario MJ : Le Second Prince Disparu</span><span class="pill pill-gold">5 Actes</span></div>
-      <p class="nav-desc" data-en="Full interactive GM dossier: Sorcerer-Monarchs, Palace clues, Empty Village, Great Fallen Chase tracker, Hidden Ritual Timer &amp; Epilogues.">Dossier MJ complet interactif : Souverains Sorciers, indices, Village vide, Grand Déchu au sac à dos, tracker de Poursuite &amp; Minuteur caché.</p>
-    </a>
-    <a class="nav-card featured" href="./oneshot_noble_disparu/fiches_pnj_oneshot.html">
-      <div class="nav-head"><span class="nav-title" data-en="🎭 One-Shot NPC &amp; Enemy Sheets">🎭 Fiches PNJ &amp; Ennemis du One-Shot</span><span class="pill pill-gold">4 Fiches</span></div>
-      <p class="nav-desc" data-en="Interactive sheets with live HP &amp; toggles: Cultists (3 types), Great Fallen of Anguish (Backpack), Lucian Vance (Lv 4/5) &amp; Prince Cassien.">Fiches interactives avec PV live : Cultistes (3 types), Grand Déchu d'Angoisse (Sac à dos), Lucian Vance (Niv. 4/5) &amp; Prince Cassien.</p>
-    </a>
-    <a class="nav-card featured" href="./oneshot_noble_disparu/boss_solar_agonisant.html">
-      <div class="nav-head"><span class="nav-title" data-en="☀ Boss: Fallen &amp; Dying Solar">☀ Boss : Solar Déchu et Mourant</span><span class="pill pill-gold">Boss</span></div>
-      <p class="nav-desc" data-en="Interactive boss sheet (4 calibrations Lv 6–7), 3 Restraints (Wing Chain, Heart Stake, Halo Lock) &amp; Easier Rescue mode.">Fiche de boss interactive (4 calibrages Niv. 6–7), 3 Entraves (Chaîne des 6 ailes, Pieu du cœur, Verrou du halo) &amp; Sauvetage facilité.</p>
-    </a>
-    <a class="nav-card featured" href="./oneshot_noble_disparu/memo_tour_mj.html">
-      <div class="nav-head"><span class="nav-title" data-en="🎲 GM Turn &amp; Rolls Cheat Sheet">🎲 Mémo MJ : Déroulé d'un Tour &amp; Jets</span><span class="pill pill-gold">±10</span></div>
-      <p class="nav-desc" data-en="Step-by-step GM table walkthrough (Attacks, Saves, Maneuvers, Reactions, End of Turn) + instant 2-second ±10 resolver.">Déroulé pas à pas côté MJ (Attaques, Sauvegardes, Manœuvres, Réactions, Fin de tour) + vérificateur ±10 instantané.</p>
-    </a>
-    <a class="nav-card featured" href="./oneshot_noble_disparu/equipes_joueurs.html">
-      <div class="nav-head"><span class="nav-title" data-en="🧙 One-Shot Player Parties (Spoiler-Free)">🧙 Équipes Joueurs du One-Shot (Sans Spoil)</span><span class="pill pill-gold" data-en="5 Parties • 23 Sheets">5 Équipes • 23 Fiches</span></div>
-      <p class="nav-desc" data-en="5 Level-3 Human-only parties with fillable names, random name generator, and class-only descriptions.">5 équipes 100 % Humaines Niv. 3 avec noms remplissables, générateur de prénoms et descriptions limitées à la classe.</p>
-    </a>
-  </div>
-
-  <h2 class="sec-title">
-    <span data-en="✦ Homebrew Lore &amp; Mechanics">✦ Univers &amp; Créations Maison</span>
-    <span class="pill">Homebrew PF2e</span>
-  </h2>
-  <div class="grid">
-    <a class="nav-card featured" href="./oneshot_noble_disparu/ascendance_thymeens.html">
-      <div class="nav-head"><span class="nav-title" data-en="✦ Ancestry: The Thymeans">✦ Ascendance : Les Thyméens</span><span class="pill pill-gold" data-en="21 + 15 Variants">21 + 15 Variantes</span></div>
-      <p class="nav-desc" data-en="Versatile heritage, 5 Stages (Spark to Manifestation), 21 Core Facets + 15 Potential Variants, Loss of Control, Fallen template, 14 feats &amp; generator.">Héritage polyvalent, 5 Stades (Étincelle à Manifestation), 21 Facettes + 15 Potentielles Variantes, Perte de contrôle, Déchus, 14 dons &amp; générateur.</p>
-    </a>
-  </div>
-
-  <h2 class="sec-title">
-    <span data-en="🧰 Sibling Compendium Tools (pf2e_compendium)">🧰 Outils du Compendium Voisin (pf2e_compendium)</span>
-  </h2>
-  <div class="grid">
-    <a class="nav-card" href="../pf2e_compendium/guide_mj_jets_pf2e.html">
-      <div class="nav-head"><span class="nav-title" data-en="🎲 New GM Guide: Dice Rolls">🎲 Guide Nouveau MJ : Jets de Dés</span><span class="pill pill-gold">14 Situations</span></div>
-      <p class="nav-desc" data-en="±10 &amp; DC Finder, Counteract helper, Flat Checks, and 14 step-by-step Lv 1–3 scenarios.">Résolveur ±10 &amp; Sélecteur de DD, outil Counteract, Jets nus et 14 situations Niv. 1–3.</p>
-    </a>
-    <a class="nav-card" href="../pf2e_compendium/guide_nouveau_mj_pf2e.html">
-      <div class="nav-head"><span class="nav-title" data-en="📘 New GM Guide (6 Pillars)">📘 Guide du Nouveau MJ (6 Piliers)</span><span class="pill">MJ</span></div>
-      <p class="nav-desc" data-en="±10, 3 Actions &amp; MAP, XP Budget, Bonuses, Healing/Dying, and Table Craft habits.">±10, 3 Actions &amp; MAP, Budget XP, Bonus, Soins/Dying et Posture MJ à table.</p>
-    </a>
-    <a class="nav-card" href="../pf2e_compendium/dictionnaire_mj_pf2e.html">
-      <div class="nav-head"><span class="nav-title" data-en="📖 GM Dictionary">📖 Dictionnaire du MJ</span><span class="pill">FR / EN</span></div>
-      <p class="nav-desc" data-en="Instant glossary of Pathfinder 2e Remaster conditions, actions, and terms.">Lexique instantané des conditions, actions et termes PF2e Remaster.</p>
-    </a>
-    <a class="nav-card" href="../pf2e_compendium/ultimate_pathfinder_2e_encyclopedia_en.html">
-      <div class="nav-head"><span class="nav-title" data-en="📚 Complete Encyclopedia">📚 Encyclopédie Complète</span><span class="pill">PF2e</span></div>
-      <p class="nav-desc" data-en="Full rules, Combat Tracker, 40 creatures, 162 PCs, and GM toolbox.">Règles complètes, Tracker de combat, 40 créatures, 162 PJ et outils MJ.</p>
-    </a>
-  </div>
-
-  <footer data-en="PF2e Sessions — Private GM Repository • Linked to ../pf2e_compendium/">PF2e Sessions — Dépôt Privé MJ • Relié à ../pf2e_compendium/</footer>
-</main>
-
+<div id="root"></div>
 <script>
 (function(){
   "use strict";
   const THEME_KEY = "pf2e-theme";
   const LANG_KEY = "pf2e-lang";
+
   let currentTheme = (() => {
     try { const t = localStorage.getItem(THEME_KEY); if (t === "dark" || t === "light") return t; } catch(e) {}
     return "dark";
   })();
   const getTheme = () => currentTheme;
-  let lang = (() => {
-    try { const l = localStorage.getItem(LANG_KEY); if (l === "en" || l === "fr") return l; } catch(e) {}
-    return "fr";
-  })();
-
-  const updateThemeBtn = mode => {
-    const btn = document.getElementById("themeBtn");
-    if (!btn) return;
-    btn.textContent = lang === "en"
-      ? (mode === "dark" ? "☀ Parchment" : "🌙 Slate")
-      : (mode === "dark" ? "☀ Parchemin" : "🌙 Ardoise");
-  };
   const applyTheme = mode => {
     const clean = mode === "dark" ? "dark" : "light";
     currentTheme = clean;
     document.documentElement.setAttribute("data-theme", clean);
     try { localStorage.setItem(THEME_KEY, clean); } catch(e) {}
-    updateThemeBtn(clean);
+    return clean;
   };
-  const applyLang = next => {
-    lang = next === "en" ? "en" : "fr";
-    document.documentElement.lang = lang;
-    document.documentElement.setAttribute("data-lang", lang);
-    document.title = lang === "en"
-      ? "PF2e Sessions — Private GM Dashboard"
-      : "PF2e Sessions — Tableau de Bord Privé du MJ";
-    try { localStorage.setItem(LANG_KEY, lang); } catch(e) {}
-    const lbtn = document.getElementById("langBtn");
-    if (lbtn) lbtn.textContent = lang === "en" ? "🌐 EN" : "🌐 FR";
-    document.querySelectorAll("[data-en]").forEach(el => {
-      if (el.dataset.fr === undefined) el.dataset.fr = el.textContent;
-      el.textContent = lang === "en" ? el.dataset.en : el.dataset.fr;
-    });
-    updateThemeBtn(getTheme());
-  };
-
   applyTheme(currentTheme);
-  applyLang(lang);
-  document.getElementById("themeBtn").addEventListener("click", () => applyTheme(getTheme() === "dark" ? "light" : "dark"));
-  document.getElementById("langBtn").addEventListener("click", () => applyLang(lang === "en" ? "fr" : "en"));
+
+  let currentLang = (() => {
+    try { const l = localStorage.getItem(LANG_KEY); if (l === "en" || l === "fr") return l; } catch(e) {}
+    return "fr";
+  })();
+  const getLang = () => currentLang;
+  const applyLang = mode => {
+    const clean = mode === "en" ? "en" : "fr";
+    currentLang = clean;
+    document.documentElement.lang = clean;
+    document.documentElement.setAttribute("data-lang", clean);
+    try { localStorage.setItem(LANG_KEY, clean); } catch(e) {}
+    return clean;
+  };
+  applyLang(currentLang);
+
+  // =========================================================================
+  // CATALOGUE EXTENSIBLE — AJOUTE TES FUTURS ONE-SHOTS, CAMPAGNES & LORE ICI
+  // =========================================================================
+  const ONESHOTS = [
+    {
+      id: "noble_disparu",
+      statusFr: "Prêt à jouer", statusEn: "Ready to Run",
+      levelFr: "Niveau 3", levelEn: "Level 3",
+      playersFr: "4–5 joueurs", playersEn: "4–5 players",
+      durationFr: "1 séance (3–5h)", durationEn: "1 session (3–5h)",
+      tagsFr: ["Enquête", "Horreur céleste", "Poursuite", "Boss"],
+      tagsEn: ["Investigation", "Celestial Horror", "Chase", "Boss"],
+      titleFr: "Le Second Prince Disparu",
+      titleEn: "The Missing Second Prince",
+      pitchFr: "Un prince a disparu, un village s'est vidé en une nuit, et un culte saigne un Solar déchu pour éveiller des Thyméens. Scénario complet en 5 actes avec tracker de poursuite, minuteur caché et 5 équipes pré-tirées.",
+      pitchEn: "A prince vanishes, a village empties overnight, and a cult bleeds a fallen Solar to awaken Thymeans. Complete 5-act scenario with chase tracker, hidden ritual timer, and 5 ready-to-play parties.",
+      resources: [
+        { primary: true, href: "./oneshots/noble_disparu/scenario_noble_disparu.html", fr: "📜 Scénario MJ (5 Actes)", en: "📜 GM Scenario (5 Acts)", noteFr: "Indices, Village vide, Poursuite, Minuteur caché & Épilogues", noteEn: "Clues, Empty Village, Chase, Hidden Timer & Epilogues" },
+        { primary: false, href: "./oneshots/noble_disparu/fiches_pnj_oneshot.html", fr: "🎭 Fiches PNJ & Ennemis (4)", en: "🎭 NPC & Enemy Sheets (4)", noteFr: "Cultistes, Grand Déchu, Lucian Vance & Prince Cassien (PV live)", noteEn: "Cultists, Great Fallen, Lucian Vance & Prince Cassien (live HP)" },
+        { primary: false, href: "./oneshots/noble_disparu/boss_solar_agonisant.html", fr: "☀ Boss : Solar Déchu et Mourant", en: "☀ Boss: Fallen & Dying Solar", noteFr: "4 calibrages Niv. 6–7, 3 Entraves & mode Sauvetage facilité", noteEn: "4 calibrations Lv 6–7, 3 Restraints & Easier Rescue mode" },
+        { primary: false, href: "./oneshots/noble_disparu/memo_tour_mj.html", fr: "🎲 Mémo Tour de Combat MJ", en: "🎲 GM Combat Turn Memo", noteFr: "Déroulé pas à pas + vérificateur ±10 rapide", noteEn: "Step-by-step turn flow + quick ±10 checker" },
+        { primary: false, href: "./oneshots/noble_disparu/equipes_joueurs.html", fr: "🧙 Équipes Joueurs (Sans Spoil)", en: "🧙 Player Parties (Spoiler-Free)", noteFr: "5 équipes 100 % Humaines Niv. 3 (23 fiches prêtes)", noteEn: "5 Human-only Lv 3 parties (23 ready sheets)" },
+        { primary: false, href: "./univers/ascendance_thymeens.html", fr: "✦ Lore lié : Les Thyméens", en: "✦ Linked Lore: The Thymeans", noteFr: "5 Stades, 21 Facettes + 15 Variantes & Déchus", noteEn: "5 Stages, 21 Facets + 15 Variants & Fallen" }
+      ]
+    }
+  ];
+
+  const CAMPAIGNS = [
+    // Ajoute tes futures campagnes ici (dossier ./campagnes/<slug>/)
+  ];
+
+  const UNIVERSE = [
+    {
+      href: "./univers/ascendance_thymeens.html",
+      pillFr: "21 + 15 Variantes", pillEn: "21 + 15 Variants",
+      titleFr: "✦ Ascendance : Les Thyméens", titleEn: "✦ Ancestry: The Thymeans",
+      descFr: "Héritage polyvalent PF2e Remaster : 5 Stades (Étincelle à Manifestation), 21 Facettes de base + 15 Potentielles Variantes, Plomb de Cendre, Perte de contrôle, Déchus, 14 dons et générateur PJ/PNJ/Boss.",
+      descEn: "PF2e Remaster versatile heritage: 5 Stages (Spark to Manifestation), 21 Core Facets + 15 Potential Variants, Ashlead, Loss of Control, Fallen template, 14 feats & PC/NPC/Boss generator."
+    }
+  ];
+
+  const TOOLS = [
+    { href: "../pf2e_compendium/guide_mj_jets_pf2e.html", pillFr: "14 Situations", pillEn: "14 Scenarios", titleFr: "🎲 Guide Nouveau MJ : Jets de Dés", titleEn: "🎲 New GM Guide: Dice Rolls", descFr: "Résolveur ±10 & Sélecteur de DD live, outil Counteract, Jets nus et 14 exemples Niv. 1–3.", descEn: "Live ±10 & DC Finder, Counteract helper, Flat Checks, and 14 Lv 1–3 examples." },
+    { href: "../pf2e_compendium/guide_nouveau_mj_pf2e.html", pillFr: "6 Piliers", pillEn: "6 Pillars", titleFr: "📘 Guide du Nouveau MJ", titleEn: "📘 New GM Guide", descFr: "±10, 3 Actions/MAP, Budget XP, Bonus/Conditions, Soins/Dying et Posture MJ à table.", descEn: "±10, 3 Actions/MAP, XP Budget, Bonuses/Conditions, Healing/Dying & Table Craft." },
+    { href: "../pf2e_compendium/dictionnaire_mj_pf2e.html", pillFr: "FR / EN", pillEn: "FR / EN", titleFr: "📖 Dictionnaire du MJ", titleEn: "📖 GM Dictionary", descFr: "Lexique instantané des conditions, actions et termes officiels PF2e Remaster.", descEn: "Instant glossary of official PF2e Remaster conditions, actions, and terms." },
+    { href: "../pf2e_compendium/guide_bestiary_pf2e.html", pillFr: "40 Monstres", pillEn: "40 Monsters", titleFr: "🐉 Guide du Bestiaire & XP", titleEn: "🐉 Bestiary & XP Guide", descFr: "Constructeur de rencontres XP, templates Weak/Elite et dossiers tactiques.", descEn: "XP encounter builder, Weak/Elite templates, and tactical dossiers." },
+    { href: "../pf2e_compendium/ultimate_pathfinder_2e_encyclopedia_en.html", pillFr: "Compendium", pillEn: "Compendium", titleFr: "📚 Encyclopédie Complète PF2e", titleEn: "📚 Complete PF2e Encyclopedia", descFr: "Règles complètes, Tracker de combat, 162 PJ, 40 créatures et outils MJ.", descEn: "Full rules, Combat Tracker, 162 PCs, 40 creatures, and GM tools." }
+  ];
+
+  let activeTab = "all"; // all | oneshots | campaigns | universe | tools
+  let search = "";
+
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+  function render() {
+    const en = getLang() === "en";
+    const isDark = getTheme() === "dark";
+    const L = (fr, e) => (en ? e : fr);
+    document.title = L("PF2e Sessions — Site MJ & Bibliothèque de One-Shots", "PF2e Sessions — GM Site & One-Shot Library");
+    const themeLabel = en ? (isDark ? "☀ Parchment" : "🌙 Slate") : (isDark ? "☀ Parchemin" : "🌙 Ardoise");
+
+    const q = search.trim().toLowerCase();
+    const matchText = (...parts) => !q || parts.join(" ").toLowerCase().includes(q);
+
+    const visOneshots = ONESHOTS.filter(o => matchText(o.titleFr, o.titleEn, o.pitchFr, o.pitchEn, o.levelFr, o.tagsFr.join(" "), o.tagsEn.join(" ")));
+    const visCampaigns = CAMPAIGNS.filter(c => matchText(c.titleFr, c.titleEn, c.pitchFr, c.pitchEn));
+    const visUniverse = UNIVERSE.filter(u => matchText(u.titleFr, u.titleEn, u.descFr, u.descEn));
+    const visTools = TOOLS.filter(t => matchText(t.titleFr, t.titleEn, t.descFr, t.descEn));
+
+    const show = tab => activeTab === "all" || activeTab === tab;
+
+    document.getElementById("root").innerHTML = `
+      <header class="topbar">
+        <div class="topbar-in">
+          <div class="brand"><span class="logo">MJ</span> <span>${L("PF2e Sessions — Site & Bibliothèque MJ", "PF2e Sessions — GM Site & Library")}</span></div>
+          <div class="top-actions">
+            <a class="btn btn-gold" href="../pf2e_compendium/index.html">${L("📚 Compendium Joueurs ↗", "📚 Player Compendium ↗")}</a>
+            <button type="button" class="btn" id="langBtn">${en ? "🌐 EN" : "🌐 FR"}</button>
+            <button type="button" class="btn" id="themeBtn">${themeLabel}</button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="meta-row" style="margin-bottom:8px">
+            <span class="pill pill-gold">${L("🔒 Espace Privé MJ", "🔒 Private GM Space")}</span>
+            <span class="pill">Pathfinder 2e Remaster</span>
+          </div>
+          <h1>${L("Portail des Sessions & Bibliothèque de One-Shots", "Sessions Portal & One-Shot Library")}</h1>
+          <p>${L(
+            "Ton site dédié pour préparer, archiver et mener tes parties : bibliothèque de one-shots prêts à jouer, campagnes suivies, lore maison et passerelle directe vers ton compendium PF2e.",
+            "Your dedicated site to prep, archive, and run sessions: ready-to-play one-shot library, ongoing campaigns, homebrew lore, and quick links to your PF2e compendium."
+          )}</p>
+          <div class="stats-row">
+            <div class="stat-tile"><div class="stat-val">${ONESHOTS.length}</div><div class="stat-lbl">${L("One-Shot en bibliothèque", "One-Shot in Library")}</div></div>
+            <div class="stat-tile"><div class="stat-val">${CAMPAIGNS.length}</div><div class="stat-lbl">${L("Campagne suivie", "Active Campaigns")}</div></div>
+            <div class="stat-tile"><div class="stat-val">${UNIVERSE.length}</div><div class="stat-lbl">${L("Dossier Univers Maison", "Homebrew Lore Dossier")}</div></div>
+            <div class="stat-tile"><div class="stat-val">23</div><div class="stat-lbl">${L("Fiches PJ prêtes", "Ready PC Sheets")}</div></div>
+          </div>
+        </section>
+
+        <div class="toolbar">
+          <div class="tab-group">
+            ${[
+              ["all", L("Tout", "All")],
+              ["oneshots", L(`📚 Bibliothèque One-Shots (${ONESHOTS.length})`, `📚 One-Shot Library (${ONESHOTS.length})`)],
+              ["campaigns", L(`🗺 Campagnes (${CAMPAIGNS.length})`, `🗺 Campaigns (${CAMPAIGNS.length})`)],
+              ["universe", L(`✦ Univers Maison (${UNIVERSE.length})`, `✦ Homebrew Lore (${UNIVERSE.length})`)],
+              ["tools", L("🧰 Outils MJ", "🧰 GM Tools")]
+            ].map(([id, lbl]) => `<button type="button" class="btn btn-xs ${activeTab === id ? "active" : ""}" data-tab="${id}">${lbl}</button>`).join("")}
+          </div>
+          <input type="search" id="searchInput" class="search-input" value="${esc(search)}" placeholder="${L("Rechercher un one-shot, niveau, thème...", "Search one-shot, level, theme...")}">
+        </div>
+
+        ${show("oneshots") ? `
+          <h2 class="sec-title">
+            <span>📚 ${L("Bibliothèque de One-Shots", "One-Shot Library")}</span>
+            <span class="pill pill-gold">${visOneshots.length} ${L("disponible(s)", "available")}</span>
+          </h2>
+          ${visOneshots.map(o => `
+            <article class="os-card">
+              <div class="os-head">
+                <div>
+                  <h3 class="os-title">${esc(L(o.titleFr, o.titleEn))}</h3>
+                  <p class="os-sub">${esc(L(o.pitchFr, o.pitchEn))}</p>
+                </div>
+                <div class="meta-row">
+                  <span class="pill pill-ok">✓ ${esc(L(o.statusFr, o.statusEn))}</span>
+                  <span class="pill pill-gold">${esc(L(o.levelFr, o.levelEn))}</span>
+                  <span class="pill pill-info">${esc(L(o.playersFr, o.playersEn))}</span>
+                  <span class="pill">${esc(L(o.durationFr, o.durationEn))}</span>
+                </div>
+              </div>
+              <div class="meta-row">
+                ${(en ? o.tagsEn : o.tagsFr).map(t => `<span class="pill pill-purple"># ${esc(t)}</span>`).join("")}
+              </div>
+              <div class="res-grid">
+                ${o.resources.map(r => `
+                  <a class="res-link ${r.primary ? "primary" : ""}" href="${r.href}">
+                    <span class="res-name">${esc(L(r.fr, r.en))}</span>
+                    <span class="res-note">${esc(L(r.noteFr, r.noteEn))}</span>
+                  </a>
+                `).join("")}
+              </div>
+            </article>
+          `).join("")}
+          ${!q ? `
+            <div class="nav-card placeholder" style="margin-bottom:8px">
+              <div class="nav-head">
+                <span class="nav-title">＋ ${L("Ajouter un prochain One-Shot à la bibliothèque", "Add Your Next One-Shot to the Library")}</span>
+                <span class="pill"><code>oneshots/&lt;nom&gt;/</code></span>
+              </div>
+              <p class="nav-desc">${L(
+                "Crée un dossier dans <code>oneshots/</code> (ex. <code>oneshots/tour_oubliee/</code>) puis ajoute une entrée dans le tableau <code>ONESHOTS</code> de cette page : il apparaîtra automatiquement ici avec ses filtres et boutons d'accès.",
+                "Create a folder under <code>oneshots/</code> (e.g. <code>oneshots/forgotten_tower/</code>) and add an entry to the <code>ONESHOTS</code> array on this page to display it automatically here."
+              )}</p>
+            </div>
+          ` : ""}
+        ` : ""}
+
+        ${show("campaigns") ? `
+          <h2 class="sec-title">
+            <span>🗺 ${L("Campagnes & Journaux de Séances", "Campaigns & Session Logs")}</span>
+            <span class="pill">${visCampaigns.length}</span>
+          </h2>
+          ${visCampaigns.length ? `
+            <div class="grid">
+              ${visCampaigns.map(c => `
+                <a class="nav-card featured" href="${c.href}">
+                  <div class="nav-head"><span class="nav-title">${esc(L(c.titleFr, c.titleEn))}</span><span class="pill pill-gold">${esc(L(c.pillFr, c.pillEn))}</span></div>
+                  <p class="nav-desc">${esc(L(c.pitchFr, c.pitchEn))}</p>
+                </a>
+              `).join("")}
+            </div>
+          ` : `
+            <div class="nav-card placeholder">
+              <div class="nav-head">
+                <span class="nav-title">🗺 ${L("Aucune campagne enregistrée pour l'instant", "No Campaigns Yet")}</span>
+                <span class="pill"><code>campagnes/</code></span>
+              </div>
+              <p class="nav-desc">${L(
+                "Quand tu lanceras ta première campagne, place ses notes, PNJ et trackers dans <code>campagnes/&lt;nom&gt;/</code> et ajoute-la ici pour suivre tes séances semaine après semaine.",
+                "When you start your first campaign, store its notes, NPCs, and trackers in <code>campagnes/&lt;name&gt;/</code> and list it here."
+              )}</p>
+            </div>
+          `}
+        ` : ""}
+
+        ${show("universe") ? `
+          <h2 class="sec-title">
+            <span>✦ ${L("Univers & Créations Maison", "Homebrew Universe & Lore")}</span>
+            <span class="pill pill-purple">${visUniverse.length}</span>
+          </h2>
+          <div class="grid">
+            ${visUniverse.map(u => `
+              <a class="nav-card featured" href="${u.href}">
+                <div class="nav-head"><span class="nav-title">${esc(L(u.titleFr, u.titleEn))}</span><span class="pill pill-gold">${esc(L(u.pillFr, u.pillEn))}</span></div>
+                <p class="nav-desc">${esc(L(u.descFr, u.descEn))}</p>
+              </a>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        ${show("tools") ? `
+          <h2 class="sec-title">
+            <span>🧰 ${L("Outils MJ Rapides (Compendium Voisin)", "Quick GM Tools (Sibling Compendium)")}</span>
+            <span class="pill"><code>../pf2e_compendium/</code></span>
+          </h2>
+          <div class="grid">
+            ${visTools.map(t => `
+              <a class="nav-card" href="${t.href}">
+                <div class="nav-head"><span class="nav-title">${esc(L(t.titleFr, t.titleEn))}</span><span class="pill">${esc(L(t.pillFr, t.pillEn))}</span></div>
+                <p class="nav-desc">${esc(L(t.descFr, t.descEn))}</p>
+              </a>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        <footer>${L("PF2e Sessions — Site Privé MJ & Bibliothèque de One-Shots • Relié à ../pf2e_compendium/", "PF2e Sessions — Private GM Site & One-Shot Library • Linked to ../pf2e_compendium/")}</footer>
+      </main>
+    `;
+
+    document.getElementById("themeBtn").addEventListener("click", () => { applyTheme(getTheme() === "dark" ? "light" : "dark"); render(); });
+    document.getElementById("langBtn").addEventListener("click", () => { applyLang(getLang() === "en" ? "fr" : "en"); render(); });
+    document.querySelectorAll("[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => { activeTab = btn.dataset.tab; render(); });
+    });
+    const sEl = document.getElementById("searchInput");
+    if (sEl) {
+      sEl.addEventListener("input", e => {
+        const pos = e.target.selectionStart;
+        search = e.target.value;
+        render();
+        const ref = document.getElementById("searchInput");
+        if (ref) { ref.focus(); ref.setSelectionRange?.(pos, pos); }
+      });
+    }
+  }
+
+  render();
   window.addEventListener("storage", e => {
-    if (e.key === THEME_KEY && (e.newValue === "light" || e.newValue === "dark")) applyTheme(e.newValue);
-    if (e.key === LANG_KEY && (e.newValue === "en" || e.newValue === "fr")) applyLang(e.newValue);
+    if (e.key === THEME_KEY && (e.newValue === "light" || e.newValue === "dark")) { applyTheme(e.newValue); render(); }
+    if (e.key === LANG_KEY && (e.newValue === "en" || e.newValue === "fr")) { applyLang(e.newValue); render(); }
   });
 })();
 </script>
