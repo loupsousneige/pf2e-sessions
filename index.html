@@ -4,33 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8c2323">
-<title>PF2e Sessions — Site MJ &amp; Bibliothèque de One-Shots</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PF2e Session">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238c2323'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23d89a58' stroke-width='3'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-weight='800' font-size='28' fill='%23fdfbf6'%3EP2%3C/text%3E%3C/svg%3E">
+<title>PF2e Session — Portail Joueurs (Sans Spoil)</title>
 <style>
 :root{
   color-scheme:light;
-  --bg:#f4eee3; --bg-deep:#ebe3d4; --card:#fdfbf6; --card-alt:#f8f3e9;
-  --topbar-bg:rgba(235,227,212,.95);
-  --border:#d4c7b2; --ink:#26211c; --ink-strong:#14100d; --ink-soft:#3f372e; --mute:#665c4e;
-  --gold:#8c2323; --gold-bright:#a82a2a; --gold-soft:rgba(140,35,35,.10); --gold-border:rgba(140,35,35,.38);
-  --ok:#047857; --ok-soft:rgba(4,120,87,.10); --ok-bd:rgba(4,120,87,.38);
-  --warn:#b45309; --warn-soft:rgba(180,83,9,.11); --warn-bd:rgba(180,83,9,.40);
-  --info:#0369a1; --info-soft:rgba(3,105,161,.10); --info-bd:rgba(3,105,161,.38);
-  --purple:#6d28d9; --purple-soft:rgba(109,40,217,.10); --purple-bd:rgba(109,40,217,.38);
-  --shadow:0 4px 16px rgba(48,36,20,.08),0 1px 3px rgba(48,36,20,.06);
+  --bg:#f2eadc; --bg-deep:#e7dcc7; --card:#fcf9f2; --card-alt:#f6efe2; --input-bg:#fffdf8;
+  --topbar-bg:rgba(242,234,220,.95);
+  --border:#cfc0a7; --ink:#2b2118; --ink-strong:#1a130d; --ink-soft:#4a3d30; --mute:#6e5e4d;
+  --gold:#8c2323; --gold-bright:#a82a2a; --gold-soft:#f5e9dc; --gold-border:#c9a679;
+  --hero-grad:linear-gradient(135deg, #fdfbf6 0%, #f6eee0 62%, #ede0c8 100%);
+  --ok:#1b6647; --ok-soft:#e8f2eb; --ok-bd:#9ec2ac;
+  --warn:#9a5210; --warn-soft:#f7edd9; --warn-bd:#d4b077;
+  --info:#1c5b82; --info-soft:#e8f1f6; --info-bd:#9dbcd0;
+  --bad:#a32424; --bad-soft:#f6e8e6; --bad-bd:#d4a3a0;
+  --purple:#5e3588; --purple-soft:#efe9f5; --purple-bd:#bfa9d6;
+  --shadow:0 3px 12px rgba(60,42,18,.07),0 1px 2px rgba(60,42,18,.05);
 }
 html[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#121418; --bg-deep:#0d0f13; --card:#1a1e25; --card-alt:#15181e;
+  --bg:#121418; --bg-deep:#0d0f13; --card:#1a1e25; --card-alt:#15181e; --input-bg:#0d0f13;
   --topbar-bg:rgba(13,15,19,.95);
   --border:#303845; --ink:#e2e7ee; --ink-strong:#f8fafc; --ink-soft:#cbd5e1; --mute:#9aa3af;
   --gold:#d89a58; --gold-bright:#ebb270; --gold-soft:rgba(216,154,88,.15); --gold-border:rgba(216,154,88,.48);
+  --hero-grad:linear-gradient(135deg, var(--card) 0%, var(--card-alt) 58%, var(--gold-soft) 100%);
   --ok:#34d399; --ok-soft:rgba(52,211,153,.13); --ok-bd:rgba(52,211,153,.40);
   --warn:#fbbf24; --warn-soft:rgba(251,191,36,.13); --warn-bd:rgba(251,191,36,.42);
   --info:#38bdf8; --info-soft:rgba(56,189,248,.13); --info-bd:rgba(56,189,248,.40);
+  --bad:#f87171; --bad-soft:rgba(248,113,113,.13); --bad-bd:rgba(248,113,113,.42);
   --purple:#c084fc; --purple-soft:rgba(192,132,252,.13); --purple-bd:rgba(192,132,252,.40);
   --shadow:0 16px 36px rgba(0,0,0,.32);
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
   margin:0; background:var(--bg); color:var(--ink);
   font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -40,92 +50,227 @@ code{
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.88em; font-weight:700;
   background:var(--bg-deep); border:1px solid var(--border); padding:1px 6px; border-radius:5px; color:var(--ink-strong);
 }
+
+/* Topbar */
 .topbar{
-  position:sticky; top:0; z-index:40; background:var(--topbar-bg);
+  position:sticky; top:0; z-index:50; background:var(--topbar-bg);
   backdrop-filter:blur(8px); border-bottom:1px solid var(--border);
 }
 .topbar-in{
-  max-width:1120px; margin:0 auto; padding:10px 16px;
+  max-width:1140px; margin:0 auto; padding:10px 16px;
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
 }
 .brand{
-  display:flex; align-items:center; gap:10px;
-  font-family:Cinzel,Georgia,serif; font-weight:800; color:var(--gold); font-size:16px;
+  display:inline-flex; align-items:center; gap:9px; text-decoration:none;
+  font-family:Cinzel,Georgia,serif; font-weight:800; color:var(--gold); font-size:15.5px;
 }
 .logo{
   width:34px; height:34px; border-radius:9px; flex-shrink:0;
   background:#8c2323; border:1.5px solid #d89a58; color:#fdfbf6;
   display:flex; align-items:center; justify-content:center;
-  font-family:Cinzel,Georgia,serif; font-weight:800; font-size:13.5px;
+  font-family:Cinzel,Georgia,serif; font-weight:800; font-size:14px;
 }
-.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.top-nav{display:flex; flex-wrap:wrap; align-items:center; gap:6px}
+.nav-pill{
+  font:600 12px/1.2 inherit; padding:6px 10px; border-radius:999px;
+  background:var(--card); border:1px solid var(--border); color:var(--ink-soft);
+  text-decoration:none; transition:.15s;
+}
+.nav-pill:hover{border-color:var(--gold); color:var(--gold-bright)}
+.top-actions{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+
 .btn{
   font:600 12.5px/1.2 inherit; padding:7px 12px; border-radius:9px; cursor:pointer;
   background:var(--card); border:1px solid var(--border); color:var(--ink);
-  transition:.15s; text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+  transition:.15s; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:6px;
 }
 .btn:hover{border-color:var(--gold); color:var(--gold-bright)}
 .btn.active,.btn-gold{background:var(--gold-soft); border-color:var(--gold-border); color:var(--gold-bright); font-weight:700}
-.btn-xs{font-size:12px; padding:5px 10px; border-radius:8px}
+.btn-ok{background:var(--ok-soft); border-color:var(--ok-bd); color:var(--ok); font-weight:700}
+.btn-info{background:var(--info-soft); border-color:var(--info-bd); color:var(--info); font-weight:700}
+.btn-bad{background:var(--bad-soft); border-color:var(--bad-bd); color:var(--bad); font-weight:700}
+.btn-xs{font-size:12px; padding:5px 9px; border-radius:8px}
 
-main{max-width:1120px; margin:0 auto; padding:20px 16px 60px}
+main{max-width:1140px; margin:0 auto; padding:20px 16px 64px}
+section[id]{scroll-margin-top:76px}
+
+/* Session switcher */
+.session-bar{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+  margin-bottom:14px; padding:9px 13px; border-radius:12px;
+  background:var(--card); border:1px solid var(--border); box-shadow:var(--shadow);
+}
+.session-tabs{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+
+/* Hero Briefing */
 .hero{
-  background:linear-gradient(135deg, var(--card) 0%, var(--card-alt) 60%, var(--gold-soft) 100%);
+  background:var(--hero-grad);
   border:1px solid var(--gold-border); border-radius:16px;
-  padding:20px 22px; box-shadow:var(--shadow); margin-bottom:18px;
+  padding:22px 24px; box-shadow:var(--shadow); margin-bottom:20px;
 }
-h1{margin:0; font-family:Cinzel,Georgia,serif; font-size:clamp(1.5rem,4vw,2.15rem); color:var(--ink-strong)}
-.hero p{margin:8px 0 0; color:var(--ink-soft); font-size:14px; max-width:820px}
-
-.stats-row{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:14px}
-@media (max-width:760px){.stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.stat-tile{
-  background:var(--card); border:1px solid var(--border); border-radius:11px; padding:10px 12px;
+.meta-row{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.pill{
+  font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px;
+  background:var(--bg-deep); border:1px solid var(--border); color:var(--mute); white-space:nowrap;
 }
-.stat-val{font-family:Cinzel,Georgia,serif; font-size:1.25rem; font-weight:800; color:var(--gold-bright)}
-.stat-lbl{font-size:11.5px; color:var(--mute); font-weight:600}
+.pill-gold{background:var(--gold-soft); border-color:var(--gold-border); color:var(--gold-bright)}
+.pill-ok{background:var(--ok-soft); border-color:var(--ok-bd); color:var(--ok)}
+.pill-info{background:var(--info-soft); border-color:var(--info-bd); color:var(--info)}
+.pill-warn{background:var(--warn-soft); border-color:var(--warn-bd); color:var(--warn)}
+.pill-bad{background:var(--bad-soft); border-color:var(--bad-bd); color:var(--bad)}
+.pill-purple{background:var(--purple-soft); border-color:var(--purple-bd); color:var(--purple)}
 
-.toolbar{
+h1{margin:8px 0 0; font-family:Cinzel,Georgia,serif; font-size:clamp(1.55rem,4.2vw,2.2rem); color:var(--ink-strong)}
+.hero-sub{margin:6px 0 0; font-size:14px; color:var(--mute)}
+
+.pitch-box{
+  margin-top:15px; padding:15px 17px; border-radius:13px;
+  background:var(--card-alt); border:1px solid var(--ok-bd);
+}
+.pitch-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px}
+.pitch-label{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--ok)}
+.pitch-text{margin:0; font-size:14.5px; color:var(--ink); line-height:1.62}
+
+.brief-cols{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:14px}
+@media (max-width:780px){.brief-cols{grid-template-columns:1fr}}
+.brief-card{
+  background:var(--card); border:1px solid var(--border); border-radius:12px; padding:13px 15px;
+}
+.brief-card h3{margin:0 0 8px; font-family:Cinzel,Georgia,serif; font-size:14px; color:var(--gold)}
+.brief-list{margin:0; padding-left:18px; font-size:13.2px; color:var(--ink-soft); line-height:1.55}
+.brief-list li{margin-bottom:5px}
+
+.cta-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; align-items:center}
+
+/* Pinned character banner */
+.pinned-bar{
+  margin-top:12px; padding:11px 14px; border-radius:12px;
+  background:var(--ok-soft); border:1px solid var(--ok-bd);
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
-  background:var(--card); border:1px solid var(--border); border-radius:13px; padding:10px 12px;
-  margin-bottom:20px; box-shadow:var(--shadow);
 }
-.tab-group{display:flex; flex-wrap:wrap; gap:6px}
-.search-input{
-  font:500 13px/1.2 inherit; color:var(--ink-strong); background:var(--card-alt);
-  border:1px solid var(--border); border-radius:9px; padding:7px 11px; min-width:220px; flex:1; max-width:300px;
-}
-.search-input:focus{outline:none; border-color:var(--gold)}
 
+/* Section headers */
 .sec-title{
-  font-family:Cinzel,Georgia,serif; font-size:1.15rem; font-weight:700; color:var(--gold);
-  border-bottom:1px solid var(--border); padding-bottom:6px; margin:24px 0 13px;
+  font-family:Cinzel,Georgia,serif; font-size:1.18rem; font-weight:700; color:var(--gold);
+  border-bottom:1px solid var(--border); padding-bottom:7px; margin:28px 0 14px;
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
 }
-.sec-title:first-of-type{margin-top:8px}
 
-/* One-Shot Library Card */
-.os-card{
-  background:var(--card); border:1px solid var(--gold-border); border-radius:15px;
-  padding:18px 20px; box-shadow:var(--shadow); margin-bottom:14px;
-  display:flex; flex-direction:column; gap:12px;
+/* Party / Sheet Cards */
+.party-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:12px}
+.party-card{
+  background:var(--card); border:1px solid var(--border); border-radius:14px;
+  padding:15px 16px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px;
 }
-.os-head{display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px}
-.os-title{font-family:Cinzel,Georgia,serif; font-weight:800; font-size:1.22rem; color:var(--ink-strong); margin:0}
-.os-sub{font-size:13px; color:var(--ink-soft); margin:4px 0 0; line-height:1.5; max-width:860px}
-.meta-row{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
-.res-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:9px}
-.res-link{
-  display:flex; flex-direction:column; gap:3px; padding:11px 13px; border-radius:11px;
-  background:var(--card-alt); border:1px solid var(--border); text-decoration:none; color:var(--ink);
-  transition:.15s;
+.party-head{display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:6px}
+.party-title{font-family:Cinzel,Georgia,serif; font-weight:800; font-size:15.5px; color:var(--ink-strong); margin:0}
+.party-desc{font-size:12.8px; color:var(--mute); margin:0; line-height:1.45}
+.member-list{display:flex; flex-direction:column; gap:6px}
+.member-row{
+  display:flex; align-items:center; gap:6px;
 }
-.res-link:hover{border-color:var(--gold); transform:translateY(-1px)}
-.res-link.primary{border-color:var(--gold-border); background:var(--gold-soft)}
-.res-name{font-weight:700; font-size:13.5px; color:var(--ink-strong)}
-.res-note{font-size:12px; color:var(--mute); line-height:1.4}
+.member-link{
+  flex:1; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:8px 11px; border-radius:10px; background:var(--card-alt); border:1px solid var(--border);
+  text-decoration:none; color:var(--ink); transition:.15s;
+}
+.member-link:hover{border-color:var(--gold); color:var(--gold-bright)}
+.member-name{font-weight:700; font-size:13.5px; color:var(--ink-strong)}
+.member-role{font-size:11.5px; color:var(--mute)}
+.pin-btn{
+  padding:7px 9px; border-radius:9px; border:1px solid var(--border); background:var(--card-alt);
+  color:var(--mute); cursor:pointer; font-size:13px; transition:.15s; flex-shrink:0;
+}
+.pin-btn:hover{border-color:var(--gold); color:var(--gold-bright)}
+.pin-btn.pinned{background:var(--ok-soft); border-color:var(--ok-bd); color:var(--ok)}
 
-.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:12px}
+/* Table Toolbox */
+.tool-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+@media (max-width:960px){.tool-grid{grid-template-columns:1fr}}
+.panel{
+  background:var(--card); border:1px solid var(--border); border-radius:14px;
+  padding:16px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:11px;
+}
+.panel-head{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.panel-title{font-family:Cinzel,Georgia,serif; font-size:15px; font-weight:700; color:var(--ink-strong); margin:0}
+.field-lbl{display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); margin-bottom:4px}
+.inp,.txtarea,.sel{
+  width:100%; font:500 13.5px/1.35 inherit; color:var(--ink-strong);
+  background:var(--input-bg); border:1px solid var(--border); border-radius:9px; padding:7px 10px;
+}
+.inp:focus,.txtarea:focus,.sel:focus{outline:none; border-color:var(--gold)}
+.txtarea{resize:vertical; min-height:76px}
+
+.hero-pts{display:flex; gap:7px; align-items:center; flex-wrap:wrap}
+.hp-pip{
+  width:34px; height:34px; border-radius:50%; border:1.5px solid var(--border);
+  background:var(--input-bg); color:var(--mute); font-weight:800; font-size:14px;
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:.15s;
+}
+.hp-pip.on{background:var(--gold-soft); border-color:var(--gold); color:var(--gold-bright); box-shadow:0 0 0 2px var(--gold-soft)}
+.hp-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.hp-num{width:68px; text-align:center; font-weight:800}
+
+.cond-chips{display:flex; flex-wrap:wrap; gap:5px}
+.cond-chip{
+  font:600 11.5px/1.2 inherit; padding:5px 9px; border-radius:999px; cursor:pointer;
+  background:var(--card-alt); border:1px solid var(--border); color:var(--ink-soft); transition:.15s;
+}
+.cond-chip.on{background:var(--bad-soft); border-color:var(--bad-bd); color:var(--bad); font-weight:700}
+.active-cond-box{
+  padding:8px 10px; border-radius:9px; background:var(--bad-soft); border:1px solid var(--bad-bd);
+  font-size:12px; color:var(--ink); line-height:1.45;
+}
+
+/* Dice roller */
+.dice-row{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px}
+.dice-btns{display:flex; flex-wrap:wrap; gap:5px}
+.roll-result{
+  padding:10px 12px; border-radius:10px; background:var(--card-alt); border:1px solid var(--border);
+  font-size:13px; line-height:1.45;
+}
+.roll-result.deg-3{background:var(--ok-soft); border-color:var(--ok-bd)}
+.roll-result.deg-2{background:var(--info-soft); border-color:var(--info-bd)}
+.roll-result.deg-1{background:var(--warn-soft); border-color:var(--warn-bd)}
+.roll-result.deg-0{background:var(--bad-soft); border-color:var(--bad-bd)}
+.roll-total{font-family:Cinzel,Georgia,serif; font-size:1.35rem; font-weight:800; color:var(--ink-strong)}
+.roll-hist{display:flex; flex-direction:column; gap:4px; max-height:132px; overflow:auto}
+.roll-hist-item{
+  font-size:11.8px; color:var(--mute); padding:4px 8px; border-radius:7px;
+  background:var(--card-alt); border:1px solid var(--border);
+  display:flex; justify-content:space-between; gap:8px;
+}
+
+/* Cheat sheet tabs */
+.memo-tabs{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px}
+.memo-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:11px}
+.memo-card{
+  background:var(--card); border:1px solid var(--border); border-radius:13px;
+  padding:13px 15px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:6px;
+}
+.memo-card.accent{border-color:var(--gold-border); background:linear-gradient(135deg, var(--card), var(--gold-soft))}
+.memo-head{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
+.memo-name{font-family:Cinzel,Georgia,serif; font-weight:700; font-size:14.5px; color:var(--ink-strong)}
+.act-badge{
+  font-size:11.5px; font-weight:800; padding:2px 8px; border-radius:7px;
+  background:var(--gold-soft); border:1px solid var(--gold-border); color:var(--gold-bright); white-space:nowrap;
+}
+.memo-body{font-size:13px; color:var(--ink-soft); margin:0; line-height:1.5}
+.memo-meta{font-size:11.8px; color:var(--mute)}
+.memo-search{max-width:360px; margin-bottom:12px}
+
+.deg-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:12px}
+@media (max-width:760px){.deg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.deg-card{padding:12px 13px; border-radius:12px; border:1px solid var(--border); background:var(--card)}
+.deg-card.c3{border-color:var(--ok-bd); background:var(--ok-soft)}
+.deg-card.c2{border-color:var(--info-bd); background:var(--info-soft)}
+.deg-card.c1{border-color:var(--warn-bd); background:var(--warn-soft)}
+.deg-card.c0{border-color:var(--bad-bd); background:var(--bad-soft)}
+.deg-title{font-weight:800; font-size:13.5px; color:var(--ink-strong)}
+.deg-rule{font-size:12.5px; color:var(--ink-soft); margin-top:4px; line-height:1.45}
+
+/* Player Kit Cards */
+.kit-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:12px}
 .nav-card{
   display:flex; flex-direction:column; justify-content:space-between; gap:8px;
   padding:15px 16px; border-radius:13px; background:var(--card); border:1px solid var(--border);
@@ -133,310 +278,937 @@ h1{margin:0; font-family:Cinzel,Georgia,serif; font-size:clamp(1.5rem,4vw,2.15re
 }
 .nav-card:hover{border-color:var(--gold); transform:translateY(-2px)}
 .nav-card.featured{border-color:var(--gold-border); background:linear-gradient(135deg, var(--card), var(--gold-soft))}
-.nav-card.placeholder{border-style:dashed; background:var(--card-alt); cursor:default}
-.nav-card.placeholder:hover{transform:none; border-color:var(--border)}
 .nav-head{display:flex; align-items:center; justify-content:space-between; gap:8px}
 .nav-title{font-family:Cinzel,Georgia,serif; font-weight:700; font-size:15px; color:var(--ink-strong)}
 .nav-desc{font-size:13px; color:var(--mute); margin:0; line-height:1.45}
 
-.pill{
-  font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px;
-  background:var(--bg-deep); border:1px solid var(--border); color:var(--mute); white-space:nowrap;
+.toast{
+  position:fixed; right:16px; bottom:16px; z-index:90;
+  padding:10px 14px; border-radius:11px; background:var(--card); border:1px solid var(--ok-bd);
+  color:var(--ok); font-weight:700; font-size:13px; box-shadow:var(--shadow);
+  opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s ease;
 }
-.pill-gold{background:var(--gold-soft); border-color:var(--gold-border); color:var(--gold-bright)}
-.pill-ok{background:var(--ok-soft); border-color:var(--ok-bd); color:var(--ok)}
-.pill-info{background:var(--info-soft); border-color:var(--info-bd); color:var(--info)}
-.pill-purple{background:var(--purple-soft); border-color:var(--purple-bd); color:var(--purple)}
+.toast.show{opacity:1; transform:translateY(0)}
 
 footer{
-  margin-top:34px; text-align:center; font-size:12px; color:var(--mute);
-  border-top:1px solid var(--border); padding-top:16px;
+  margin-top:38px; text-align:center; font-size:12px; color:var(--mute);
+  border-top:1px solid var(--border); padding-top:16px; line-height:1.6;
+}
+@media print{
+  .topbar,.session-bar,.no-print{display:none !important}
+  body{background:#fff; color:#111}
 }
 </style>
 </head>
 <body>
 <div id="root"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="./data/sessions.js"></script>
 <script>
 (function(){
   "use strict";
   const THEME_KEY = "pf2e-theme";
   const LANG_KEY = "pf2e-lang";
+  const ACTIVE_SESSION_KEY = "pf2e-player-active-session-v1";
+  const TRACKER_PREFIX = "pf2e-player-tracker-v1:";
+  const PIN_PREFIX = "pf2e-player-pinned-v1:";
+
+  const CFG = window.PF2E_SESSIONS_CONFIG || { tableTitleFr: "Table PF2e Remaster", tableTitleEn: "PF2e Remaster Table", sessions: [] };
+  const SESSIONS = Array.isArray(CFG.sessions) ? CFG.sessions : [];
 
   let currentTheme = (() => {
     try { const t = localStorage.getItem(THEME_KEY); if (t === "dark" || t === "light") return t; } catch(e) {}
     return "dark";
   })();
-  const getTheme = () => currentTheme;
-  const applyTheme = mode => {
-    const clean = mode === "dark" ? "dark" : "light";
-    currentTheme = clean;
-    document.documentElement.setAttribute("data-theme", clean);
-    try { localStorage.setItem(THEME_KEY, clean); } catch(e) {}
-    return clean;
-  };
-  applyTheme(currentTheme);
-
   let currentLang = (() => {
     try { const l = localStorage.getItem(LANG_KEY); if (l === "en" || l === "fr") return l; } catch(e) {}
     return "fr";
   })();
-  const getLang = () => currentLang;
-  const applyLang = mode => {
-    const clean = mode === "en" ? "en" : "fr";
-    currentLang = clean;
-    document.documentElement.lang = clean;
-    document.documentElement.setAttribute("data-lang", clean);
-    try { localStorage.setItem(LANG_KEY, clean); } catch(e) {}
-    return clean;
-  };
+
+  function applyTheme(mode) {
+    currentTheme = mode === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", currentTheme);
+    try { localStorage.setItem(THEME_KEY, currentTheme); } catch(e) {}
+  }
+  function applyLang(mode) {
+    currentLang = mode === "en" ? "en" : "fr";
+    document.documentElement.lang = currentLang;
+    document.documentElement.setAttribute("data-lang", currentLang);
+    try { localStorage.setItem(LANG_KEY, currentLang); } catch(e) {}
+  }
+  applyTheme(currentTheme);
   applyLang(currentLang);
 
-  // =========================================================================
-  // CATALOGUE EXTENSIBLE — AJOUTE TES FUTURS ONE-SHOTS, CAMPAGNES & LORE ICI
-  // =========================================================================
-  const ONESHOTS = [
-    {
-      id: "noble_disparu",
-      statusFr: "Prêt à jouer", statusEn: "Ready to Run",
-      levelFr: "Niveau 3", levelEn: "Level 3",
-      playersFr: "4–5 joueurs", playersEn: "4–5 players",
-      durationFr: "1 séance (3–5h)", durationEn: "1 session (3–5h)",
-      tagsFr: ["Enquête", "Horreur céleste", "Poursuite", "Boss"],
-      tagsEn: ["Investigation", "Celestial Horror", "Chase", "Boss"],
-      titleFr: "Le Second Prince Disparu",
-      titleEn: "The Missing Second Prince",
-      pitchFr: "Un prince a disparu, un village s'est vidé en une nuit, et un culte saigne un Solar déchu pour éveiller des Thyméens. Scénario complet en 5 actes avec tracker de poursuite, minuteur caché et 5 équipes pré-tirées.",
-      pitchEn: "A prince vanishes, a village empties overnight, and a cult bleeds a fallen Solar to awaken Thymeans. Complete 5-act scenario with chase tracker, hidden ritual timer, and 5 ready-to-play parties.",
-      resources: [
-        { primary: true, href: "./oneshots/noble_disparu/index.html", fr: "🏠 Portail Index du One-Shot", en: "🏠 One-Shot Index Hub", noteFr: "Espace Joueurs + Pitch sans spoil en haut, Dossier MJ verrouillé & checklist en bas", noteEn: "Spoiler-free Player Area + Pitch at top, locked GM Dossier & checklist below" },
-        { primary: true, href: "./oneshots/noble_disparu/scenario_noble_disparu.html", fr: "📜 Scénario MJ (5 Actes)", en: "📜 GM Scenario (5 Acts)", noteFr: "Indices, Village vide, Poursuite, Minuteur caché & Épilogues", noteEn: "Clues, Empty Village, Chase, Hidden Timer & Epilogues" },
-        { primary: false, href: "./oneshots/noble_disparu/fiches_pnj_oneshot.html", fr: "🎭 Fiches PNJ & Ennemis (4)", en: "🎭 NPC & Enemy Sheets (4)", noteFr: "Cultistes, Grand Déchu, Lucian Vance & Prince Cassien (PV live)", noteEn: "Cultists, Great Fallen, Lucian Vance & Prince Cassien (live HP)" },
-        { primary: false, href: "./oneshots/noble_disparu/boss_solar_agonisant.html", fr: "☀ Boss : Solar Déchu et Mourant", en: "☀ Boss: Fallen & Dying Solar", noteFr: "4 calibrages Niv. 6–7, 3 Entraves & mode Sauvetage facilité", noteEn: "4 calibrations Lv 6–7, 3 Restraints & Easier Rescue mode" },
-        { primary: false, href: "./oneshots/noble_disparu/memo_tour_mj.html", fr: "🎲 Mémo Tour de Combat MJ", en: "🎲 GM Combat Turn Memo", noteFr: "Déroulé pas à pas + vérificateur ±10 rapide", noteEn: "Step-by-step turn flow + quick ±10 checker" },
-        { primary: false, href: "./oneshots/noble_disparu/equipes_joueurs.html", fr: "🧙 Équipes Joueurs (Sans Spoil)", en: "🧙 Player Parties (Spoiler-Free)", noteFr: "5 équipes 100 % Humaines Niv. 3 (23 fiches prêtes)", noteEn: "5 Human-only Lv 3 parties (23 ready sheets)" },
-        { primary: false, href: "./univers/ascendance_thymeens.html", fr: "✦ Lore lié : Les Thyméens", en: "✦ Linked Lore: The Thymeans", noteFr: "5 Stades, 21 Facettes + 15 Variantes & Déchus", noteEn: "5 Stages, 21 Facets + 15 Variants & Fallen" }
-      ]
-    }
+  function getInitialSessionId() {
+    const urlParams = new URLSearchParams(window.location.search || "");
+    const paramId = urlParams.get("session");
+    if (paramId && SESSIONS.some(s => s.id === paramId)) return paramId;
+    try {
+      const saved = localStorage.getItem(ACTIVE_SESSION_KEY);
+      if (saved && SESSIONS.some(s => s.id === saved)) return saved;
+    } catch(e) {}
+    const def = SESSIONS.find(s => s.active) || SESSIONS[0];
+    return def ? def.id : "";
+  }
+
+  let activeSessionId = getInitialSessionId();
+  let memoTab = "actions"; // actions | degrees | conditions | healing
+  let condQuery = "";
+  let diceState = { mod: 7, dc: 18, dmgCount: 1, dmgSides: 8, dmgMod: 4, isCritDmg: false, last: null, history: [] };
+
+  // Official PF2e Remaster Quick Reference (verified on Archives of Nethys - Player Core)
+  const ACTIONS_DATA = [
+    { cost: "◆", fr: "Frapper (Strike)", en: "Strike", traitsFr: "Attaque", traitsEn: "Attack",
+      descFr: "Attaque au corps à corps ou à distance (d20 + bonus d'attaque vs CA). Pénalité d'Attaques Multiples (PAM) : 0 / -5 / -10 (ou 0 / -4 / -8 avec arme Agile).",
+      descEn: "Melee or ranged attack (d20 + attack modifier vs AC). Multiple Attack Penalty (MAP): 0 / -5 / -10 (or 0 / -4 / -8 with an Agile weapon)." },
+    { cost: "◆", fr: "Marcher rapide (Stride)", en: "Stride", traitsFr: "Déplacement", traitsEn: "Move",
+      descFr: "Déplace-toi jusqu'à ta Vitesse (ex. 25 ft / 7,5 m = 5 cases). Déclenche les réactions de mouvement (ex. Frappe réactive).",
+      descEn: "Move up to your Speed (e.g., 25 ft = 5 squares). Triggers movement reactions such as Reactive Strike." },
+    { cost: "◆", fr: "Faire un pas (Step)", en: "Step", traitsFr: "Déplacement", traitsEn: "Move",
+      descFr: "Déplace-toi prudemment de 1,5 m (1 case) SANS déclencher les réactions liées au mouvement. Impossible d'entrer en terrain difficile.",
+      descEn: "Carefully move 5 feet (1 square) WITHOUT triggering movement reactions. Cannot Step into difficult terrain." },
+    { cost: "◆", fr: "Lever un bouclier (Raise a Shield)", en: "Raise a Shield", traitsFr: "Bouclier", traitsEn: "Shield",
+      descFr: "Gagne le bonus de circonstance de ton bouclier à la CA (souvent +2) jusqu'au début de ton prochain tour. Requis pour utiliser la réaction Blocage au bouclier.",
+      descEn: "Gain your shield's circumstance bonus to AC (usually +2) until the start of your next turn. Required to use the Shield Block reaction." },
+    { cost: "◆", fr: "Se mettre à couvert (Take Cover)", en: "Take Cover", traitsFr: "Défense", traitsEn: "Defense",
+      descFr: "Améliore un abri standard (+2 CA) en abri supérieur (+4 circonstance à la CA, Réflexes et Discrétion). Utilisable aussi À terre (+4 CA vs distance) ou avec un Pavois levé.",
+      descEn: "Upgrades standard cover (+2 AC) to greater cover (+4 circumstance to AC, Reflex, and Stealth). Also usable while Prone (+4 AC vs ranged) or with a raised Tower Shield." },
+    { cost: "◆", fr: "Démoraliser (Demoralize)", en: "Demoralize", traitsFr: "Audition • Concentration • Peur • Mental", traitsEn: "Auditory • Concentrate • Fear • Mental",
+      descFr: "Intimidation vs DD Volonté d'une créature à ≤ 9 m (30 ft) : Succès = Effrayé 1 (-1 partout) ; Crit = Effrayé 2 (-2 partout). Immunité temporaire 10 min.",
+      descEn: "Intimidation vs Will DC within 30 ft: Success = Frightened 1 (-1 to all checks/DCs); Crit = Frightened 2. Target is temporarily immune for 10 min." },
+    { cost: "◆", fr: "Feinter (Feint)", en: "Feint", traitsFr: "Mental", traitsEn: "Mental",
+      descFr: "Duperie vs DD Perception d'un ennemi à allonge mêlée : Succès = Pris au dépourvu (-2 CA) pour ta prochaine attaque mêlée ce tour ; Crit = jusqu'à la fin de ton prochain tour ; Échec Crit = tu es Pris au dépourvu contre lui.",
+      descEn: "Deception vs Perception DC within melee reach: Success = Off-Guard (-2 AC) vs your next melee attack this turn; Crit = until end of your next turn; Crit Fail = you are Off-Guard to them." },
+    { cost: "◆ + ↺", fr: "Aider (Aid)", en: "Aid", traitsFr: "Préparation + Réaction", traitsEn: "Prep + Reaction",
+      descFr: "Dépense ◆ à ton tour pour préparer ton aide, puis ta ↺ réaction quand l'allié agit (DD 15 typique) : Succès = +1 circonstance ; Crit = +2 (+3 Maître, +4 Légendaire) ; Échec Crit = -1.",
+      descEn: "Spend ◆ on your turn to prepare, then your ↺ reaction when the ally acts (typical DC 15): Success = +1 circumstance; Crit = +2 (+3 Master, +4 Legendary); Crit Fail = -1." },
+    { cost: "◆", fr: "Manœuvres Athlétisme", en: "Athletics Maneuvers", traitsFr: "Attaque (subit la PAM)", traitsEn: "Attack (uses MAP)",
+      descFr: "Croche-pied (vs Réflexes → À terre), Empoigner (vs Vigueur → Empoigné / Crit Entravé), Pousser (vs Vigueur → recule 1,5 m / Crit 3 m), Repositionner (vs Vigueur → déplace l'ennemi).",
+      descEn: "Trip (vs Reflex → Prone), Grapple (vs Fortitude → Grabbed / Crit Restrained), Shove (vs Fortitude → push 5 ft / Crit 10 ft), Reposition (vs Fortitude → move foe)." },
+    { cost: "◇", fr: "Retarder (Delay)", en: "Delay", traitsFr: "Tour complet", traitsEn: "Full Turn",
+      descFr: "Décale ton tour plus tard dans l'ordre d'initiative (qui devient ta nouvelle initiative permanente). Les dégâts persistants s'appliquent tout de même quand tu retardes.",
+      descEn: "Shift your entire turn later in initiative (becoming your new permanent spot). Persistent damage still ticks when you choose to Delay." },
+    { cost: "◆◆", fr: "Préparer (Ready)", en: "Ready", traitsFr: "Concentration → ↺ Réaction", traitsEn: "Concentrate → ↺ Reaction",
+      descFr: "Prépare 1 action simple (◆) ou libre (◇) qui se déclenche en ↺ réaction sur un déclencheur précis. Si c'est une attaque, elle conserve ta PAM actuelle.",
+      descEn: "Prepare a single ◆ or ◇ action to trigger as a ↺ reaction on a stated trigger. If it's an attack, it keeps your current MAP." },
+    { cost: "◆", fr: "Se relever / Interagir", en: "Stand / Interact", traitsFr: "Déplacement / Manipulation", traitsEn: "Move / Manipulate",
+      descFr: "Se relever (◆) met fin à À terre. Interagir (◆) dégaine une arme, boit une potion ou ouvre une porte (trait Manipulation → peut déclencher Frappe réactive).",
+      descEn: "Stand (◆) ends Prone. Interact (◆) draws a weapon, drinks a potion, or opens a door (Manipulate trait → may trigger Reactive Strike)." }
   ];
 
-  const CAMPAIGNS = [
-    // Ajoute tes futures campagnes ici (dossier ./campagnes/<slug>/)
+  const CONDITIONS_DATA = [
+    { id: "off-guard", fr: "Pris au dépourvu (Off-Guard)", en: "Off-Guard", badge: "-2 CA",
+      descFr: "Pénalité de circonstance de -2 à la CA (anciennement Pris au dépourvu / Flat-Footed). Souvent causé par la Prise en tenaille (Flanking), À terre, Feinte, Empoigné ou Caché.",
+      descEn: "-2 circumstance penalty to AC (formerly Flat-Footed). Commonly caused by Flanking, Prone, Feint, Grabbed, or Hidden." },
+    { id: "frightened", fr: "Effrayé X (Frightened)", en: "Frightened X", badge: "-X tout",
+      descFr: "Pénalité de statut de -X à TOUS tes jets et DD (attaques, CA, sauvegardes, compétences, DD sorts). Diminue automatiquement de 1 à la fin de chacun de tes tours.",
+      descEn: "-X status penalty to ALL checks and DCs (attacks, AC, saves, skills, spell DCs). Automatically decreases by 1 at the end of each of your turns." },
+    { id: "clumsy", fr: "Maladroit X (Clumsy)", en: "Clumsy X", badge: "-X DEX",
+      descFr: "Pénalité de statut de -X à tous les jets et DD basés sur la Dextérité : CA, Réflexes, attaques à distance, Acrobaties, Discrétion et Vol.",
+      descEn: "-X status penalty to all Dexterity-based checks and DCs: AC, Reflex saves, ranged attacks, Acrobatics, Stealth, and Thievery." },
+    { id: "enfeebled", fr: "Affaibli X (Enfeebled)", en: "Enfeebled X", badge: "-X FOR",
+      descFr: "Pénalité de statut de -X à tous les jets et DD basés sur la Force : attaques de mêlée basées sur FOR, dégâts de mêlée basés sur FOR et Athlétisme.",
+      descEn: "-X status penalty to all Strength-based checks and DCs: Strength melee attacks, Strength melee damage, and Athletics." },
+    { id: "sickened", fr: "Nauséeux X (Sickened)", en: "Sickened X", badge: "-X tout",
+      descFr: "Pénalité de statut de -X à TOUS tes jets et DD. Impossible d'ingérer volontairement potion ou élixir. Action ◆ Haut-le-cœur (Vigueur vs DD) : -1 sur Succès, -2 sur Succès Critique.",
+      descEn: "-X status penalty to ALL checks and DCs. Cannot willingly ingest potions or elixirs. Spend ◆ Retching (Fortitude vs DC): reduces by 1 on Success, 2 on Crit Success." },
+    { id: "slowed", fr: "Ralenti X (Slowed)", en: "Slowed X", badge: "-X actions",
+      descFr: "Au début de ton tour, tu regagnes X actions de moins que d'habitude (ex. Ralenti 1 → 2 actions par tour).",
+      descEn: "At the start of your turn, you regain X fewer actions than normal (e.g., Slowed 1 → 2 actions per turn)." },
+    { id: "stunned", fr: "Étourdi X (Stunned)", en: "Stunned X", badge: "Perd X act.",
+      descFr: "Impossible d'agir. Au début de ton tour, perds jusqu'à X actions et réduis la valeur d'Étourdi du nombre d'actions perdues (ex. Étourdi 4 → perd 3 actions ce tour, reste Étourdi 1 au suivant).",
+      descEn: "You can't act. At the start of your turn, lose up to X actions and reduce Stunned by the actions lost (e.g., Stunned 4 → lose all 3 actions, then Stunned 1 next turn)." },
+    { id: "prone", fr: "À terre (Prone)", en: "Prone", badge: "Pris au dép. / -2 att.",
+      descFr: "Tu es Pris au dépourvu (-2 CA) et subis -2 circonstance aux attaques. Seuls déplacements autorisés : Ramper ou Se relever (◆). Tu peux Se mettre à couvert (+4 CA vs distance).",
+      descEn: "You are Off-Guard (-2 AC) and take a -2 circumstance penalty to attacks. Only Move actions allowed: Crawl or Stand (◆). You can Take Cover (+4 AC vs ranged)." },
+    { id: "grabbed", fr: "Empoigné (Grabbed)", en: "Grabbed", badge: "Immob. + DD 5",
+      descFr: "Pris au dépourvu (-2 CA) et Immobilisé. Toute action avec le trait Manipulation (sorts somatiques/matériels, dégainer, boire...) exige un jet nu DD 5 ou l'action est perdue.",
+      descEn: "Off-Guard (-2 AC) and Immobilized. Any Manipulate action requires a DC 5 flat check or the action is lost." },
+    { id: "restrained", fr: "Entravé (Restrained)", en: "Restrained", badge: "Bloqué",
+      descFr: "Remplace Empoigné. Pris au dépourvu et Immobilisé ; impossible d'utiliser des actions Attaque ou Manipulation sauf S'échapper ou Forcer.",
+      descEn: "Overrides Grabbed. Off-Guard and Immobilized; cannot use Attack or Manipulate actions except Escape or Force Open." },
+    { id: "concealed", fr: "Masqué (Concealed)", en: "Concealed", badge: "Jet nu DD 5",
+      descFr: "Brume, pénombre, feuillage : toute attaque ou sort qui te cible doit d'abord réussir un jet nu DD 5 (les effets de zone ignorent ce test).",
+      descEn: "Mist, dim light, foliage: targeted attacks or spells must first pass a DC 5 flat check (area effects ignore this)." },
+    { id: "hidden", fr: "Caché (Hidden)", en: "Hidden", badge: "Jet nu DD 11",
+      descFr: "On sait dans quelle case tu es sans te voir précisément. Tu rends tes cibles Prises au dépourvu et il faut réussir un jet nu DD 11 pour te cibler (hors zones).",
+      descEn: "Foes know your space but can't see you precisely. You make targets Off-Guard and targeting you requires a DC 11 flat check (area effects ignore this)." },
+    { id: "persistent", fr: "Dégâts persistants", en: "Persistent Damage", badge: "Fin tour • DD 15",
+      descFr: "Feu, acide, saignement : tu subis les dégâts à la FIN de ton tour, puis tu lances immédiatement un jet nu DD 15 pour arrêter l'effet (DD 10 avec une aide appropriée).",
+      descEn: "Fire, acid, bleed: take damage at the END of your turn, then immediately roll a DC 15 flat check to end it (DC 10 with appropriate assisted recovery)." }
   ];
 
-  const UNIVERSE = [
-    {
-      href: "./univers/ascendance_thymeens.html",
-      pillFr: "21 + 15 Variantes", pillEn: "21 + 15 Variants",
-      titleFr: "✦ Ascendance : Les Thyméens", titleEn: "✦ Ancestry: The Thymeans",
-      descFr: "Héritage polyvalent PF2e Remaster : 5 Stades (Étincelle à Manifestation), 21 Facettes de base + 15 Potentielles Variantes, Plomb de Cendre, Perte de contrôle, Déchus, 14 dons et générateur PJ/PNJ/Boss.",
-      descEn: "PF2e Remaster versatile heritage: 5 Stages (Spark to Manifestation), 21 Core Facets + 15 Potential Variants, Ashlead, Loss of Control, Fallen template, 14 feats & PC/NPC/Boss generator."
-    }
+  const TRACKER_CONDS = [
+    { id: "off-guard", fr: "Pris au dépourvu", en: "Off-Guard", tipFr: "-2 CA (circonstance)", tipEn: "-2 AC (circumstance)" },
+    { id: "frightened", fr: "Effrayé 1", en: "Frightened 1", tipFr: "-1 à TOUS jets/DD (-1 fin de tour)", tipEn: "-1 ALL checks/DCs (-1 end of turn)" },
+    { id: "clumsy", fr: "Maladroit 1", en: "Clumsy 1", tipFr: "-1 DEX (CA, Réfl., distance)", tipEn: "-1 DEX (AC, Reflex, ranged)" },
+    { id: "enfeebled", fr: "Affaibli 1", en: "Enfeebled 1", tipFr: "-1 FOR (attaques/dégâts mêlée)", tipEn: "-1 STR (melee attacks/damage)" },
+    { id: "sickened", fr: "Nauséeux 1", en: "Sickened 1", tipFr: "-1 partout, pas de potion (◆ Haut-le-cœur)", tipEn: "-1 all, no potions (◆ Retch)" },
+    { id: "slowed", fr: "Ralenti 1", en: "Slowed 1", tipFr: "2 actions au lieu de 3", tipEn: "2 actions instead of 3" },
+    { id: "prone", fr: "À terre", en: "Prone", tipFr: "Pris au dépourvu, -2 att., ◆ Se relever", tipEn: "Off-Guard, -2 attacks, ◆ Stand" },
+    { id: "grabbed", fr: "Empoigné", en: "Grabbed", tipFr: "Pris au dépourvu, Immob., DD 5 Manip.", tipEn: "Off-Guard, Immob., DC 5 Manip." },
+    { id: "dying", fr: "Mourant", en: "Dying", tipFr: "Test récup. DD 10 + Mourant (mort à 4)", tipEn: "Recovery flat check DC 10 + Dying (death at 4)" },
+    { id: "wounded", fr: "Blessé", en: "Wounded", tipFr: "Ajoute sa valeur à Mourant si tu tombes à 0 PV", tipEn: "Adds to Dying if you drop to 0 HP" }
   ];
 
-  const TOOLS = [
-    { href: "../pf2e_compendium/outils/constructeur_personnage_pf2e.html", pillFr: "Niv. 1–20", pillEn: "Lv 1–20", titleFr: "🛠 Constructeur de Personnage (Pathbuilder)", titleEn: "🛠 Character Builder (Pathbuilder-style)", descFr: "Assistant de création avec formules détaillées pour CA, PV, Attaques, Sauvegardes, Compétences & Sorts + Mode Guide.", descEn: "Creation assistant with detailed formulas for AC, HP, Attacks, Saves, Skills & Spells + Guide Mode." },
-    { href: "../pf2e_compendium/dictionnaires/dictionnaire_ascendances_pf2e.html", pillFr: "54 + 18 HP", pillEn: "54 + 18 VH", titleFr: "🧬 Dictionnaire des Ascendances", titleEn: "🧬 Ancestries & Heritages Dictionary", descFr: "Toutes les 54 ascendances AoN, 18 héritages polyvalents & 336 héritages avec stats vérifiées et conseils MJ.", descEn: "All 54 AoN ancestries, 18 versatile heritages & 336 heritages with verified stats and GM tips." },
-    { href: "../pf2e_compendium/dictionnaires/dictionnaire_historiques_pf2e.html", pillFr: "166 Livres", pillEn: "166 Books", titleFr: "📜 Dictionnaire des Historiques", titleEn: "📜 Backgrounds Dictionary", descFr: "166 historiques PF2e Remaster filtrables par attribut, compétence, don, rareté et ouvrage source.", descEn: "166 PF2e Remaster backgrounds filterable by attribute, skill, feat, rarity, and sourcebook." },
-    { href: "../pf2e_compendium/guides/guide_complet_mj_pf2e.html", pillFr: "9 Chapitres", pillEn: "9 Chapters", titleFr: "📕 Guide Complet du Nouveau MJ", titleEn: "📕 Complete New GM Manual", descFr: "Manuel sourcé AoN : 3 Modes, ±10, 3 Actions, Budget XP, Conditions, Discrétion, Dying, Périls & Social.", descEn: "Sourced AoN manual: 3 Modes, ±10, 3 Actions, XP Budget, Conditions, Stealth, Dying, Hazards & Social." },
-    { href: "../pf2e_compendium/guides/guide_mj_jets_pf2e.html", pillFr: "14 Situations", pillEn: "14 Scenarios", titleFr: "🎲 Guide Nouveau MJ : Jets de Dés", titleEn: "🎲 New GM Guide: Dice Rolls", descFr: "Résolveur ±10 & Sélecteur de DD live, outil Counteract, Jets nus et 14 exemples Niv. 1–3.", descEn: "Live ±10 & DC Finder, Counteract helper, Flat Checks, and 14 Lv 1–3 examples." },
-    { href: "../pf2e_compendium/guides/guide_nouveau_mj_pf2e.html", pillFr: "6 Piliers", pillEn: "6 Pillars", titleFr: "📘 Guide du Nouveau MJ", titleEn: "📘 New GM Guide", descFr: "±10, 3 Actions/MAP, Budget XP, Bonus/Conditions, Soins/Dying et Posture MJ à table.", descEn: "±10, 3 Actions/MAP, XP Budget, Bonuses/Conditions, Healing/Dying & Table Craft." },
-    { href: "../pf2e_compendium/dictionnaires/dictionnaire_mj_pf2e.html", pillFr: "FR / EN", pillEn: "FR / EN", titleFr: "📖 Dictionnaire du MJ", titleEn: "📖 GM Dictionary", descFr: "Lexique instantané des conditions, actions et termes officiels PF2e Remaster.", descEn: "Instant glossary of official PF2e Remaster conditions, actions, and terms." },
-    { href: "../pf2e_compendium/guides/guide_bestiary_pf2e.html", pillFr: "40 Monstres", pillEn: "40 Monsters", titleFr: "🐉 Guide du Bestiaire & XP", titleEn: "🐉 Bestiary & XP Guide", descFr: "Constructeur de rencontres XP, templates Weak/Elite et dossiers tactiques.", descEn: "XP encounter builder, Weak/Elite templates, and tactical dossiers." },
-    { href: "../pf2e_compendium/outils/ultimate_pathfinder_2e_encyclopedia_en.html", pillFr: "Compendium", pillEn: "Compendium", titleFr: "📚 Encyclopédie Complète PF2e", titleEn: "📚 Complete PF2e Encyclopedia", descFr: "Règles complètes, Tracker de combat, 162 PJ, 40 créatures et outils MJ.", descEn: "Full rules, Combat Tracker, 162 PCs, 40 creatures, and GM tools." }
+  const PLAYER_KIT_TABLE = [
+    { href: "./outils/guide_des.html", featured: true, pillFr: "d20 • ±10", pillEn: "d20 • ±10",
+      titleFr: "🎲 Guide des Dés & Jets", titleEn: "🎲 Dice & Rolls Guide",
+      descFr: "Quel dé lancer, lire 2d8+16 & PAM, testeur ±10, critiques (Mortelle/Fatale), sauvegardes basiques & jets nus.",
+      descEn: "Which die to roll, reading 2d8+16 & MAP, ±10 checker, crits (Deadly/Fatal), basic saves & flat checks." },
+    { href: "./outils/fiche_type_expliquee.html", featured: true, pillFr: "Débutant", pillEn: "Beginner",
+      titleFr: "ⓘ Fiche Type Annotée", titleEn: "ⓘ Annotated Template Sheet",
+      descFr: "Comprendre chaque case, chiffre, rang de maîtrise (Q/E/M/L) et modificateur d'une fiche de personnage PF2e.",
+      descEn: "Understand every box, modifier, proficiency rank (T/E/M/L), and stat on a PF2e character sheet." },
+    { href: "./outils/guide_stats.html", featured: true, pillFr: "6 Attr. • TEML", pillEn: "6 Attrs • TEML",
+      titleFr: "📊 Guide des Statistiques (Gameplay & Lore)", titleEn: "📊 Complete Stats Guide (Gameplay & Lore)",
+      descFr: "Toutes les stats PF2e Remaster expliquées (FOR–CHA, PV, CA, Sauvegardes, Perception, Compétences, Focalisation, Bulk).",
+      descEn: "Every PF2e Remaster stat explained (STR–CHA, HP, AC, Saves, Perception, Skills, Focus, Bulk)." },
+    { href: "./outils/guide_strikers.html", featured: false, pillFr: "4 Classes", pillEn: "4 Classes",
+      titleFr: "⚔ Guide des Strikers (Grimoire Martial)", titleEn: "⚔ Strikers Guide (Martial 'Spellbook')",
+      descFr: "Comment bien jouer son tour en Guerrier, Barbare, Roublard ou Moine (lecture en 4 zones & comparateur).",
+      descEn: "How to optimize your turn as Fighter, Barbarian, Rogue, or Monk (4-zone sheet reading & visualizer)." }
   ];
 
-  let activeTab = "all"; // all | oneshots | campaigns | universe | tools
-  let search = "";
+  const PLAYER_KIT_REF = [
+    { href: "./outils/constructeur_personnage.html", featured: true, pillFr: "Niv. 1–20", pillEn: "Lv 1–20",
+      titleFr: "🛠 Constructeur de Personnage", titleEn: "🛠 Character Builder",
+      descFr: "Assistant style Pathbuilder (54 ascendances, 166 historiques, 29 classes) avec formules transparentes pour chaque stat.",
+      descEn: "Pathbuilder-style assistant (54 ancestries, 166 backgrounds, 29 classes) with transparent math for every stat." },
+    { href: "./outils/dictionnaire_ascendances.html", featured: false, pillFr: "54 + 18 HP", pillEn: "54 + 18 VH",
+      titleFr: "🧬 Dictionnaire des Ascendances", titleEn: "🧬 Ancestries Dictionary",
+      descFr: "Les 54 ascendances officielles, 18 héritages polyvalents et 336 héritages avec stats vérifiées et lore.",
+      descEn: "All 54 official ancestries, 18 versatile heritages, and 336 heritages with verified stats and lore." },
+    { href: "./outils/dictionnaire_historiques.html", featured: false, pillFr: "166 Livres", pillEn: "166 Books",
+      titleFr: "📜 Dictionnaire des Historiques", titleEn: "📜 Backgrounds Dictionary",
+      descFr: "166 historiques officiels PF2e Remaster filtrables par attribut, compétence, don et rareté.",
+      descEn: "166 official PF2e Remaster backgrounds filterable by attribute boost, skill, feat, and rarity." },
+    { href: "./outils/guide_classes.html", featured: false, pillFr: "25 Classes", pillEn: "25 Classes",
+      titleFr: "⚔ 25 Classes & 147 Sous-classes", titleEn: "⚔ 25 Classes & 147 Subclasses",
+      descFr: "Comparateur complet des classes PF2e Remaster, sous-classes, rôles de groupe et synergies.",
+      descEn: "Full comparator of PF2e Remaster classes, subclasses, party roles, and synergies." },
+    { href: "./outils/guide_traits.html", featured: false, pillFr: "561 Traits", pillEn: "561 Traits",
+      titleFr: "🏷 Guide des 561 Traits PF2e", titleEn: "🏷 561 PF2e Traits Guide",
+      descFr: "Recherche instantanée parmi tous les traits officiels Archives of Nethys (Agile, Fatal, Manipulation, Mental...).",
+      descEn: "Instant search across all official Archives of Nethys traits (Agile, Fatal, Manipulate, Mental...)." }
+  ];
 
-  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function esc(s) {
+    return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function getActiveSession() {
+    return SESSIONS.find(s => s.id === activeSessionId) || SESSIONS[0] || null;
+  }
+
+  function loadTracker(sessionId) {
+    const def = { pcName: "", heroPts: 1, hpCur: 35, hpMax: 35, conds: [], notes: "", loot: "" };
+    try {
+      const raw = localStorage.getItem(TRACKER_PREFIX + sessionId);
+      if (raw) return Object.assign({}, def, JSON.parse(raw));
+    } catch(e) {}
+    return def;
+  }
+  function saveTracker(sessionId, data) {
+    try { localStorage.setItem(TRACKER_PREFIX + sessionId, JSON.stringify(data)); } catch(e) {}
+  }
+
+  function loadPinned(sessionId) {
+    try {
+      const raw = localStorage.getItem(PIN_PREFIX + sessionId);
+      return raw ? JSON.parse(raw) : null;
+    } catch(e) { return null; }
+  }
+  function savePinned(sessionId, obj) {
+    try {
+      if (obj) localStorage.setItem(PIN_PREFIX + sessionId, JSON.stringify(obj));
+      else localStorage.removeItem(PIN_PREFIX + sessionId);
+    } catch(e) {}
+  }
+
+  function evalDegree(die, mod, dc) {
+    const total = die + mod;
+    let deg = 1;
+    if (total >= dc + 10) deg = 3;
+    else if (total >= dc) deg = 2;
+    else if (total <= dc - 10) deg = 0;
+    let nat = "";
+    if (die === 20 && deg < 3) { deg += 1; nat = "nat20"; }
+    else if (die === 1 && deg > 0) { deg -= 1; nat = "nat1"; }
+    return { total, deg, nat };
+  }
+
+  function handleHashNavigation() {
+    const h = (window.location.hash || "").toLowerCase();
+    if (h === "#memo-conditions") memoTab = "conditions";
+    else if (h === "#memo-soins") memoTab = "healing";
+    else if (h === "#memo-degres") memoTab = "degrees";
+    else if (h === "#memo-actions") memoTab = "actions";
+  }
+  handleHashNavigation();
 
   function render() {
-    const en = getLang() === "en";
-    const isDark = getTheme() === "dark";
+    const en = currentLang === "en";
+    const isDark = currentTheme === "dark";
     const L = (fr, e) => (en ? e : fr);
-    document.title = L("PF2e Sessions — Site MJ & Bibliothèque de One-Shots", "PF2e Sessions — GM Site & One-Shot Library");
+    const S = getActiveSession();
+    if (!S) return;
+
+    const tracker = loadTracker(S.id);
+    const pinned = loadPinned(S.id);
     const themeLabel = en ? (isDark ? "☀ Parchment" : "🌙 Slate") : (isDark ? "☀ Parchemin" : "🌙 Ardoise");
+    document.title = `${L(S.titleFr, S.titleEn)} — ${L("Portail Session Joueurs", "Player Session Hub")}`;
 
-    const q = search.trim().toLowerCase();
-    const matchText = (...parts) => !q || parts.join(" ").toLowerCase().includes(q);
+    const degLabels = en
+      ? ["Critical Failure", "Failure", "Success", "Critical Success"]
+      : ["Échec Critique", "Échec", "Succès", "Succès Critique"];
 
-    const visOneshots = ONESHOTS.filter(o => matchText(o.titleFr, o.titleEn, o.pitchFr, o.pitchEn, o.levelFr, o.tagsFr.join(" "), o.tagsEn.join(" ")));
-    const visCampaigns = CAMPAIGNS.filter(c => matchText(c.titleFr, c.titleEn, c.pitchFr, c.pitchEn));
-    const visUniverse = UNIVERSE.filter(u => matchText(u.titleFr, u.titleEn, u.descFr, u.descEn));
-    const visTools = TOOLS.filter(t => matchText(t.titleFr, t.titleEn, t.descFr, t.descEn));
+    const q = condQuery.trim().toLowerCase();
+    const filteredConds = CONDITIONS_DATA.filter(c =>
+      !q || (c.fr + " " + c.en + " " + c.descFr + " " + c.descEn).toLowerCase().includes(q)
+    );
 
-    const show = tab => activeTab === "all" || activeTab === tab;
+    const activeCondObjs = TRACKER_CONDS.filter(c => tracker.conds.includes(c.id));
 
     document.getElementById("root").innerHTML = `
-      <header class="topbar">
+      <header class="topbar no-print">
         <div class="topbar-in">
-          <div class="brand"><span class="logo">MJ</span> <span>${L("PF2e Sessions — Site & Bibliothèque MJ", "PF2e Sessions — GM Site & Library")}</span></div>
+          <a class="brand" href="#top"><span class="logo">P2</span> <span>${esc(L(CFG.tableTitleFr, CFG.tableTitleEn))}</span></a>
+          <nav class="top-nav" aria-label="${L("Navigation rapide", "Quick navigation")}">
+            <a class="nav-pill" href="#sec-briefing">${L("📜 Briefing", "📜 Briefing")}</a>
+            <a class="nav-pill" href="#sec-fiches">${L("🧙 Fiches", "🧙 Sheets")}</a>
+            <a class="nav-pill" href="#sec-table">${L("🎲 Outils Table", "🎲 Table Tools")}</a>
+            <a class="nav-pill" href="#memo-regles">${L("⚡ Mémo PF2e", "⚡ Cheat Sheet")}</a>
+            <a class="nav-pill" href="#sec-trousse">${L("🧰 Trousse Joueur", "🧰 Player Kit")}</a>
+          </nav>
           <div class="top-actions">
-            <a class="btn btn-gold" href="../pf2e_compendium/index.html">${L("📚 Compendium Joueurs ↗", "📚 Player Compendium ↗")}</a>
-            <button type="button" class="btn" id="langBtn">${en ? "🌐 EN" : "🌐 FR"}</button>
-            <button type="button" class="btn" id="themeBtn">${themeLabel}</button>
+            <button type="button" class="btn btn-xs" id="langBtn">${en ? "🌐 EN" : "🌐 FR"}</button>
+            <button type="button" class="btn btn-xs" id="themeBtn">${themeLabel}</button>
           </div>
         </div>
       </header>
 
-      <main>
-        <section class="hero">
-          <div class="meta-row" style="margin-bottom:8px">
-            <span class="pill pill-gold">${L("🔒 Espace Privé MJ", "🔒 Private GM Space")}</span>
-            <span class="pill">Pathfinder 2e Remaster</span>
-          </div>
-          <h1>${L("Portail des Sessions & Bibliothèque de One-Shots", "Sessions Portal & One-Shot Library")}</h1>
-          <p>${L(
-            "Ton site dédié pour préparer, archiver et mener tes parties : bibliothèque de one-shots prêts à jouer, campagnes suivies, lore maison et passerelle directe vers ton compendium PF2e.",
-            "Your dedicated site to prep, archive, and run sessions: ready-to-play one-shot library, ongoing campaigns, homebrew lore, and quick links to your PF2e compendium."
-          )}</p>
-          <div class="stats-row">
-            <div class="stat-tile"><div class="stat-val">${ONESHOTS.length}</div><div class="stat-lbl">${L("One-Shot en bibliothèque", "One-Shot in Library")}</div></div>
-            <div class="stat-tile"><div class="stat-val">${CAMPAIGNS.length}</div><div class="stat-lbl">${L("Campagne suivie", "Active Campaigns")}</div></div>
-            <div class="stat-tile"><div class="stat-val">${UNIVERSE.length}</div><div class="stat-lbl">${L("Dossier Univers Maison", "Homebrew Lore Dossier")}</div></div>
-            <div class="stat-tile"><div class="stat-val">23</div><div class="stat-lbl">${L("Fiches PJ prêtes", "Ready PC Sheets")}</div></div>
-          </div>
-        </section>
-
-        <div class="toolbar">
-          <div class="tab-group">
-            ${[
-              ["all", L("Tout", "All")],
-              ["oneshots", L(`📚 Bibliothèque One-Shots (${ONESHOTS.length})`, `📚 One-Shot Library (${ONESHOTS.length})`)],
-              ["campaigns", L(`🗺 Campagnes (${CAMPAIGNS.length})`, `🗺 Campaigns (${CAMPAIGNS.length})`)],
-              ["universe", L(`✦ Univers Maison (${UNIVERSE.length})`, `✦ Homebrew Lore (${UNIVERSE.length})`)],
-              ["tools", L("🧰 Outils MJ", "🧰 GM Tools")]
-            ].map(([id, lbl]) => `<button type="button" class="btn btn-xs ${activeTab === id ? "active" : ""}" data-tab="${id}">${lbl}</button>`).join("")}
-          </div>
-          <input type="search" id="searchInput" class="search-input" value="${esc(search)}" placeholder="${L("Rechercher un one-shot, niveau, thème...", "Search one-shot, level, theme...")}">
-        </div>
-
-        ${show("oneshots") ? `
-          <h2 class="sec-title">
-            <span>📚 ${L("Bibliothèque de One-Shots", "One-Shot Library")}</span>
-            <span class="pill pill-gold">${visOneshots.length} ${L("disponible(s)", "available")}</span>
-          </h2>
-          ${visOneshots.map(o => `
-            <article class="os-card">
-              <div class="os-head">
-                <div>
-                  <h3 class="os-title">${esc(L(o.titleFr, o.titleEn))}</h3>
-                  <p class="os-sub">${esc(L(o.pitchFr, o.pitchEn))}</p>
-                </div>
-                <div class="meta-row">
-                  <span class="pill pill-ok">✓ ${esc(L(o.statusFr, o.statusEn))}</span>
-                  <span class="pill pill-gold">${esc(L(o.levelFr, o.levelEn))}</span>
-                  <span class="pill pill-info">${esc(L(o.playersFr, o.playersEn))}</span>
-                  <span class="pill">${esc(L(o.durationFr, o.durationEn))}</span>
-                </div>
-              </div>
-              <div class="meta-row">
-                ${(en ? o.tagsEn : o.tagsFr).map(t => `<span class="pill pill-purple"># ${esc(t)}</span>`).join("")}
-              </div>
-              <div class="res-grid">
-                ${o.resources.map(r => `
-                  <a class="res-link ${r.primary ? "primary" : ""}" href="${r.href}">
-                    <span class="res-name">${esc(L(r.fr, r.en))}</span>
-                    <span class="res-note">${esc(L(r.noteFr, r.noteEn))}</span>
-                  </a>
-                `).join("")}
-              </div>
-            </article>
-          `).join("")}
-          ${!q ? `
-            <div class="nav-card placeholder" style="margin-bottom:8px">
-              <div class="nav-head">
-                <span class="nav-title">＋ ${L("Ajouter un prochain One-Shot à la bibliothèque", "Add Your Next One-Shot to the Library")}</span>
-                <span class="pill"><code>oneshots/&lt;nom&gt;/</code></span>
-              </div>
-              <p class="nav-desc">${L(
-                "Crée un dossier dans <code>oneshots/</code> (ex. <code>oneshots/tour_oubliee/</code>) puis ajoute une entrée dans le tableau <code>ONESHOTS</code> de cette page : il apparaîtra automatiquement ici avec ses filtres et boutons d'accès.",
-                "Create a folder under <code>oneshots/</code> (e.g. <code>oneshots/forgotten_tower/</code>) and add an entry to the <code>ONESHOTS</code> array on this page to display it automatically here."
-              )}</p>
+      <main id="top">
+        ${SESSIONS.length > 1 ? `
+          <div class="session-bar no-print">
+            <div class="session-tabs">
+              <span class="pill pill-ok">🛡 ${L("100 % Sans Spoil", "100% Spoiler-Free")}</span>
+              ${SESSIONS.map(sess => `
+                <button type="button" class="btn btn-xs ${sess.id === S.id ? "active" : ""}" data-select-session="${esc(sess.id)}">
+                  ${esc(L(sess.titleFr, sess.titleEn))}
+                </button>
+              `).join("")}
             </div>
-          ` : ""}
+            <span class="pill">${L("Hors-ligne • Mobile & PC", "Offline • Mobile & PC")}</span>
+          </div>
         ` : ""}
 
-        ${show("campaigns") ? `
+        <!-- 1. BRIEFING DE SESSION -->
+        <section id="sec-briefing" class="hero">
+          <div class="meta-row">
+            <span class="pill pill-ok">👁 ${L("Espace Joueurs • Sans Spoil", "Player Area • Spoiler-Free")}</span>
+            <span class="pill pill-gold">${esc(L(S.badgeFr, S.badgeEn))}</span>
+            <span class="pill pill-info">${esc(L(S.levelFr, S.levelEn))}</span>
+            <span class="pill">${esc(L(S.playersFr, S.playersEn))}</span>
+            <span class="pill">${esc(L(S.durationFr, S.durationEn))}</span>
+            <span class="pill pill-purple">${esc(L(S.ancestryRuleFr, S.ancestryRuleEn))}</span>
+          </div>
+          <h1>${esc(L(S.titleFr, S.titleEn))}</h1>
+          <p class="hero-sub">${esc(L(S.scheduleFr, S.scheduleEn))} • ${esc(L(S.locationFr, S.locationEn))}</p>
+
+          <div class="pitch-box">
+            <div class="pitch-head">
+              <span class="pitch-label">📜 ${L("Accroche de la séance", "Session Hook")}</span>
+              <button type="button" class="btn btn-xs btn-ok no-print" id="copyInviteBtn">${L("📋 Copier l'invitation joueurs", "📋 Copy Player Invite")}</button>
+            </div>
+            <p class="pitch-text">${esc(L(S.pitchFr, S.pitchEn))}</p>
+          </div>
+
+          <div class="brief-cols">
+            <div class="brief-card">
+              <h3>✅ ${L("Prêt en 2 minutes", "Ready in 2 Minutes")}</h3>
+              <ul class="brief-list">
+                ${(en ? S.checklistEn : S.checklistFr).map(item => `<li>${esc(item)}</li>`).join("")}
+              </ul>
+            </div>
+            <div class="brief-card">
+              <h3>⚖ ${L("Règles de table", "Table Rules")}</h3>
+              <ul class="brief-list">
+                ${(en ? S.tableRulesEn : S.tableRulesFr).map(item => `<li>${esc(item)}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+
+          <div class="cta-row no-print">
+            ${S.partyPortalHref ? `<a class="btn btn-gold" href="${esc(S.partyPortalHref)}">${esc(L(S.partyPortalLabelFr, S.partyPortalLabelEn))}</a>` : ""}
+            <a class="btn" href="./outils/fiche_type_expliquee.html">ⓘ ${L("Lire une fiche PF2e", "How to Read a Sheet")}</a>
+            <a class="btn" href="./outils/guide_des.html">🎲 ${L("Guide des Dés & ±10", "Dice & ±10 Guide")}</a>
+            <a class="btn" href="./outils/constructeur_personnage.html">🛠 ${L("Constructeur PJ", "Character Builder")}</a>
+          </div>
+
+          ${pinned ? `
+            <div class="pinned-bar no-print">
+              <div>
+                <strong style="color:var(--ok)">★ ${L("Mon personnage épinglé :", "My Pinned Character:")}</strong>
+                <span style="color:var(--ink-strong);font-weight:700">${esc(L(pinned.labelFr, pinned.labelEn))}</span>
+                <span style="font-size:12.5px;color:var(--mute)">— ${esc(L(pinned.partyFr, pinned.partyEn))}</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <a class="btn btn-xs btn-ok" href="${esc(pinned.href)}">${L("Ouvrir ma fiche ↗", "Open My Sheet ↗")}</a>
+                <button type="button" class="btn btn-xs" id="unpinBtn">${L("Changer", "Change")}</button>
+              </div>
+            </div>
+          ` : ""}
+        </section>
+
+        <!-- 2. FICHES & EQUIPES DE LA SESSION -->
+        <section id="sec-fiches">
           <h2 class="sec-title">
-            <span>🗺 ${L("Campagnes & Journaux de Séances", "Campaigns & Session Logs")}</span>
-            <span class="pill">${visCampaigns.length}</span>
+            <span>🧙 ${L("Fiches de Personnages de la Session", "Session Character Sheets")}</span>
+            ${S.parties && S.parties.length
+              ? `<span class="pill pill-gold">${S.parties.length} ${L("équipes prêtes • clique ☆ pour épingler ton PJ", "ready parties • click ☆ to pin your PC")}</span>`
+              : `<span class="pill pill-info">${L("Création libre Niv. 1–20", "Open Creation Lv 1–20")}</span>`}
           </h2>
-          ${visCampaigns.length ? `
-            <div class="grid">
-              ${visCampaigns.map(c => `
-                <a class="nav-card featured" href="${c.href}">
-                  <div class="nav-head"><span class="nav-title">${esc(L(c.titleFr, c.titleEn))}</span><span class="pill pill-gold">${esc(L(c.pillFr, c.pillEn))}</span></div>
-                  <p class="nav-desc">${esc(L(c.pitchFr, c.pitchEn))}</p>
-                </a>
+
+          ${S.parties && S.parties.length ? `
+            <div class="party-grid">
+              ${S.parties.map(p => `
+                <article class="party-card">
+                  <div class="party-head">
+                    <h3 class="party-title">${esc(L(p.titleFr, p.titleEn))}</h3>
+                    <span class="pill pill-gold">${esc(L(p.diffFr, p.diffEn))}</span>
+                  </div>
+                  <p class="party-desc">${esc(L(p.descFr, p.descEn))}</p>
+                  <div class="member-list">
+                    ${p.members.map(m => {
+                      const isPinned = pinned && pinned.href === m.href;
+                      return `
+                        <div class="member-row">
+                          <a class="member-link" href="${esc(m.href)}">
+                            <span class="member-name">${esc(L(m.labelFr, m.labelEn))}</span>
+                            <span class="member-role">${esc(L(m.roleFr, m.roleEn))} ↗</span>
+                          </a>
+                          <button type="button" class="pin-btn ${isPinned ? "pinned" : ""}"
+                            data-pin-href="${esc(m.href)}"
+                            data-pin-fr="${esc(m.labelFr)}"
+                            data-pin-en="${esc(m.labelEn)}"
+                            data-pin-pfr="${esc(p.titleFr)}"
+                            data-pin-pen="${esc(p.titleEn)}"
+                            title="${L("Épingler comme mon personnage", "Pin as my character")}">${isPinned ? "★" : "☆"}</button>
+                        </div>`;
+                    }).join("")}
+                  </div>
+                </article>
               `).join("")}
             </div>
           ` : `
-            <div class="nav-card placeholder">
-              <div class="nav-head">
-                <span class="nav-title">🗺 ${L("Aucune campagne enregistrée pour l'instant", "No Campaigns Yet")}</span>
-                <span class="pill"><code>campagnes/</code></span>
-              </div>
-              <p class="nav-desc">${L(
-                "Quand tu lanceras ta première campagne, place ses notes, PNJ et trackers dans <code>campagnes/&lt;nom&gt;/</code> et ajoute-la ici pour suivre tes séances semaine après semaine.",
-                "When you start your first campaign, store its notes, NPCs, and trackers in <code>campagnes/&lt;name&gt;/</code> and list it here."
-              )}</p>
+            <div class="kit-grid">
+              <a class="nav-card featured" href="./outils/constructeur_personnage.html">
+                <div class="nav-head"><span class="nav-title">🛠 ${L("Construire mon personnage (Niv. 1–20)", "Build My Character (Lv 1–20)")}</span><span class="pill pill-gold">${L("Pathbuilder offline", "Offline Builder")}</span></div>
+                <p class="nav-desc">${L("Crée un personnage complet PF2e Remaster étape par étape avec calcul automatique de la CA, PV, attaques, sauvegardes et sorts.", "Build a complete PF2e Remaster character step by step with automatic AC, HP, attacks, saves, and spells.")}</p>
+              </a>
+              <a class="nav-card" href="./sessions/noble_disparu/equipes_joueurs.html">
+                <div class="nav-head"><span class="nav-title">🧙 ${L("Ou prendre un pré-tiré Niv. 3 (23 fiches)", "Or Grab a Lv 3 Pre-Gen (23 sheets)")}</span><span class="pill">${L("Prêt à jouer", "Ready to Play")}</span></div>
+                <p class="nav-desc">${L("Accède aux 5 équipes humaines Niveau 3 prêtes à jouer immédiatement.", "Jump into 5 ready-to-play Level 3 Human parties right away.")}</p>
+              </a>
             </div>
           `}
-        ` : ""}
+        </section>
 
-        ${show("universe") ? `
+        <!-- 3. MINI-BOITE A OUTILS DE TABLE -->
+        <section id="sec-table">
           <h2 class="sec-title">
-            <span>✦ ${L("Univers & Créations Maison", "Homebrew Universe & Lore")}</span>
-            <span class="pill pill-purple">${visUniverse.length}</span>
+            <span>🎲 ${L("Boîte à Outils de Table (sauvegardée sur ton appareil)", "Table Toolbox (saved on your device)")}</span>
+            <span class="pill">${L("100 % local • privé", "100% local • private")}</span>
           </h2>
-          <div class="grid">
-            ${visUniverse.map(u => `
-              <a class="nav-card featured" href="${u.href}">
-                <div class="nav-head"><span class="nav-title">${esc(L(u.titleFr, u.titleEn))}</span><span class="pill pill-gold">${esc(L(u.pillFr, u.pillEn))}</span></div>
-                <p class="nav-desc">${esc(L(u.descFr, u.descEn))}</p>
+
+          <div class="tool-grid">
+            <!-- Panel A: PC Quick Tracker -->
+            <div class="panel">
+              <div class="panel-head">
+                <h3 class="panel-title">🛡 ${L("Suivi rapide de mon PJ", "Quick PC Tracker")}</h3>
+                <button type="button" class="btn btn-xs" id="resetTrackerBtn">${L("Réinit.", "Reset")}</button>
+              </div>
+              <div>
+                <label class="field-lbl" for="pcNameInp">${L("Nom du personnage", "Character Name")}</label>
+                <input class="inp" id="pcNameInp" type="text" value="${esc(tracker.pcName)}" placeholder="${L("Ex. Aldric, Lyra...", "e.g. Aldric, Lyra...")}">
+              </div>
+              <div>
+                <span class="field-lbl">${L("Points d'Héroïsme (début : 1 • max : 3)", "Hero Points (start: 1 • max: 3)")}</span>
+                <div class="hero-pts">
+                  ${[1,2,3].map(n => `<button type="button" class="hp-pip ${tracker.heroPts >= n ? "on" : ""}" data-hero-pt="${n}" title="${L("Cliquer pour ajuster", "Click to toggle")}">★</button>`).join("")}
+                  <button type="button" class="btn btn-xs" id="clearHeroBtn">${L("0 pt", "0 pt")}</button>
+                  <span style="font-size:11.5px;color:var(--mute)">${L("1 pt = relance d20 • Tous = stabiliser", "1 pt = reroll d20 • All = stabilize")}</span>
+                </div>
+              </div>
+              <div>
+                <span class="field-lbl">${L("Points de Vie (PV)", "Hit Points (HP)")}</span>
+                <div class="hp-row">
+                  <button type="button" class="btn btn-xs btn-bad" data-hp-delta="-5">-5</button>
+                  <button type="button" class="btn btn-xs btn-bad" data-hp-delta="-1">-1</button>
+                  <input class="inp hp-num" id="hpCurInp" type="number" value="${Number(tracker.hpCur) || 0}">
+                  <span style="color:var(--mute);font-weight:700">/</span>
+                  <input class="inp hp-num" id="hpMaxInp" type="number" min="1" value="${Number(tracker.hpMax) || 1}">
+                  <button type="button" class="btn btn-xs btn-ok" data-hp-delta="1">+1</button>
+                  <button type="button" class="btn btn-xs btn-ok" data-hp-delta="5">+5</button>
+                  <button type="button" class="btn btn-xs" id="hpFullBtn">Max</button>
+                </div>
+              </div>
+              <div>
+                <span class="field-lbl">${L("États actifs sur moi", "My Active Conditions")}</span>
+                <div class="cond-chips">
+                  ${TRACKER_CONDS.map(c => `
+                    <button type="button" class="cond-chip ${tracker.conds.includes(c.id) ? "on" : ""}" data-toggle-cond="${c.id}">
+                      ${esc(L(c.fr, c.en))}
+                    </button>
+                  `).join("")}
+                </div>
+                ${activeCondObjs.length ? `
+                  <div class="active-cond-box" style="margin-top:8px">
+                    ${activeCondObjs.map(c => `<div><strong>${esc(L(c.fr, c.en))} :</strong> ${esc(L(c.tipFr, c.tipEn))}</div>`).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+
+            <!-- Panel B: Dice Roller & +/-10 -->
+            <div class="panel">
+              <div class="panel-head">
+                <h3 class="panel-title">🎲 ${L("Lanceur de Dés & ±10", "Dice Roller & ±10")}</h3>
+                <button type="button" class="btn btn-xs" id="clearHistBtn">${L("Vider", "Clear")}</button>
+              </div>
+              <div class="dice-row">
+                <div>
+                  <label class="field-lbl" for="rollModInp">${L("Modif. d20", "d20 Mod")}</label>
+                  <input class="inp" id="rollModInp" type="number" value="${diceState.mod}">
+                </div>
+                <div>
+                  <label class="field-lbl" for="rollDcInp">${L("DD / CA (opt.)", "DC / AC (opt.)")}</label>
+                  <input class="inp" id="rollDcInp" type="number" value="${diceState.dc}" placeholder="—">
+                </div>
+                <div style="display:flex;align-items:flex-end">
+                  <button type="button" class="btn btn-gold" id="rollD20Btn" style="width:100%">🎲 d20</button>
+                </div>
+              </div>
+
+              <div>
+                <span class="field-lbl">${L("Jets de dégâts & Jets nus (Flat Checks)", "Damage Rolls & Flat Checks")}</span>
+                <div class="dice-btns" style="margin-bottom:6px">
+                  <select class="sel" id="dmgCountSel" style="width:62px;padding:5px 7px">
+                    ${[1,2,3,4,6].map(n => `<option value="${n}" ${diceState.dmgCount === n ? "selected" : ""}>${n}d</option>`).join("")}
+                  </select>
+                  ${[4,6,8,10,12].map(s => `<button type="button" class="btn btn-xs" data-roll-dmg="${s}">d${s}</button>`).join("")}
+                  <input class="inp" id="dmgModInp" type="number" value="${diceState.dmgMod}" style="width:64px;padding:5px 7px" title="${L("Bonus aux dégâts", "Damage bonus")}">
+                  <button type="button" class="btn btn-xs ${diceState.isCritDmg ? "btn-gold" : ""}" id="critDmgBtn" title="${L("Doubler sur Critique", "Double on Crit")}">×2 Crit</button>
+                </div>
+                <div class="dice-btns">
+                  <button type="button" class="btn btn-xs" data-flat-dc="5">${L("Jet nu DD 5", "Flat DC 5")}</button>
+                  <button type="button" class="btn btn-xs" data-flat-dc="11">${L("Jet nu DD 11", "Flat DC 11")}</button>
+                  <button type="button" class="btn btn-xs" data-flat-dc="15">${L("Persistant DD 15", "Persist. DC 15")}</button>
+                </div>
+              </div>
+
+              ${diceState.last ? `
+                <div class="roll-result ${diceState.last.deg !== null ? "deg-" + diceState.last.deg : ""}">
+                  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                    <span class="roll-total">${esc(diceState.last.headline)}</span>
+                    ${diceState.last.deg !== null ? `<span class="pill">${esc(degLabels[diceState.last.deg])}</span>` : ""}
+                  </div>
+                  <div style="font-size:12.2px;color:var(--ink-soft);margin-top:3px">${esc(diceState.last.detail)}</div>
+                </div>
+              ` : `
+                <div class="roll-result" style="color:var(--mute)">${L("Clique sur 🎲 d20, un dé de dégâts ou un jet nu pour lancer.", "Click 🎲 d20, a damage die, or a flat check to roll.")}</div>
+              `}
+
+              ${diceState.history.length ? `
+                <div class="roll-hist">
+                  ${diceState.history.map(h => `
+                    <div class="roll-hist-item">
+                      <span>${esc(h.label)}</span>
+                      <strong style="color:var(--ink-strong)">${esc(h.val)}</strong>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+
+            <!-- Panel C: Session Notes & Loot -->
+            <div class="panel">
+              <div class="panel-head">
+                <h3 class="panel-title">📝 ${L("Carnet & Butin de Session", "Session Notes & Loot")}</h3>
+                <button type="button" class="btn btn-xs btn-ok" id="copyNotesBtn">${L("📋 Copier", "📋 Copy")}</button>
+              </div>
+              <div>
+                <label class="field-lbl" for="notesArea">${L("Indices, PNJ rencontrés & objectifs", "Clues, NPCs met & goals")}</label>
+                <textarea class="txtarea" id="notesArea" rows="4" placeholder="${L("Note ici les noms de PNJ, pistes, lieux...", "Jot down NPC names, clues, locations...")}">${esc(tracker.notes)}</textarea>
+              </div>
+              <div>
+                <label class="field-lbl" for="lootArea">${L("Butin, consommables & pièces d'or", "Loot, consumables & gold")}</label>
+                <textarea class="txtarea" id="lootArea" rows="3" placeholder="${L("Potions trouvées, objets magiques, or à partager...", "Potions found, magic items, party gold...")}">${esc(tracker.loot)}</textarea>
+              </div>
+              <div style="font-size:11.5px;color:var(--mute)">💾 ${L("Sauvegarde automatique par session dans ton navigateur.", "Auto-saved per session in your browser.")}</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. AIDE-MEMOIRE RAPIDE PF2E REMASTER -->
+        <section id="memo-regles">
+          <h2 class="sec-title">
+            <span>⚡ ${L("Aide-Mémoire Rapide PF2e Remaster", "PF2e Remaster Quick Cheat Sheet")}</span>
+            <span class="pill pill-ok">Player Core • AoN</span>
+          </h2>
+
+          <div class="memo-tabs no-print" id="memo-actions">
+            ${[
+              ["actions", L("⚔ 3 Actions & Combat", "⚔ 3 Actions & Combat")],
+              ["degrees", L("🎲 ±10, Bonus & Jets nus", "🎲 ±10, Bonuses & Flat Checks")],
+              ["conditions", L("🔥 États & Conditions (13)", "🔥 Conditions (13)")],
+              ["healing", L("💚 Mourant, Soins & Héroïsme", "💚 Dying, Healing & Hero Points")]
+            ].map(([id, lbl]) => `
+              <button type="button" class="btn btn-xs ${memoTab === id ? "active" : ""}" data-memo-tab="${id}">${lbl}</button>
+            `).join("")}
+          </div>
+
+          ${memoTab === "actions" ? `
+            <div class="memo-grid">
+              ${ACTIONS_DATA.map(a => `
+                <article class="memo-card">
+                  <div class="memo-head">
+                    <span class="memo-name">${esc(L(a.fr, a.en))}</span>
+                    <span class="act-badge">${esc(a.cost)}</span>
+                  </div>
+                  <div class="memo-meta">${esc(L(a.traitsFr, a.traitsEn))}</div>
+                  <p class="memo-body">${esc(L(a.descFr, a.descEn))}</p>
+                </article>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          ${memoTab === "degrees" ? `
+            <div id="memo-degres">
+              <div class="deg-grid">
+                <div class="deg-card c3">
+                  <div class="deg-title">✨ ${L("Succès Critique", "Critical Success")}</div>
+                  <div class="deg-rule">${L("Total ≥ DD + 10 (ou Succès + 20 naturel). Effet doublé ou majeur.", "Total ≥ DC + 10 (or Success + Nat 20). Double damage or major effect.")}</div>
+                </div>
+                <div class="deg-card c2">
+                  <div class="deg-title">✓ ${L("Succès", "Success")}</div>
+                  <div class="deg-rule">${L("Total ≥ DD. L'action réussit normalement.", "Total ≥ DC. The action succeeds normally.")}</div>
+                </div>
+                <div class="deg-card c1">
+                  <div class="deg-title">✕ ${L("Échec", "Failure")}</div>
+                  <div class="deg-rule">${L("Total < DD. L'action échoue (certains sorts ont encore un demi-effet).", "Total < DC. The action fails (basic saves still deal half damage on a target's success).")}</div>
+                </div>
+                <div class="deg-card c0">
+                  <div class="deg-title">💥 ${L("Échec Critique", "Critical Failure")}</div>
+                  <div class="deg-rule">${L("Total ≤ DD - 10 (ou Échec + 1 naturel). Conséquence grave ou double dégâts sur sauvegarde.", "Total ≤ DC - 10 (or Failure + Nat 1). Severe penalty or double damage on a save.")}</div>
+                </div>
+              </div>
+              <div class="memo-grid">
+                <article class="memo-card accent">
+                  <div class="memo-head"><span class="memo-name">⚖ ${L("Empilement des Bonus & Pénalités", "Stacking Bonuses & Penalties")}</span><span class="act-badge">3 types</span></div>
+                  <p class="memo-body">${L(
+                    "Il existe 3 types : <strong>Circonstance</strong> (bouclier, abri, Aider, Pris au dépourvu), <strong>Statut</strong> (sorts, chant du Barde, Effrayé) et <strong>Objet</strong> (armure, rune d'arme). Tu ne gardes que le <strong>meilleur bonus</strong> et la <strong>pire pénalité</strong> de chaque type. Les pénalités sans type (ex. PAM) se cumulent toujours.",
+                    "There are 3 types: <strong>Circumstance</strong> (shield, cover, Aid, Off-Guard), <strong>Status</strong> (spells, Bard compositions, Frightened), and <strong>Item</strong> (armor, weapon runes). Only the <strong>highest bonus</strong> and <strong>worst penalty</strong> of each type apply. Untyped penalties (like MAP) always stack."
+                  )}</p>
+                </article>
+                <article class="memo-card">
+                  <div class="memo-head"><span class="memo-name">🎯 ${L("Jets nus (Flat Checks)", "Flat Checks")}</span><span class="act-badge">d20 pur</span></div>
+                  <p class="memo-body">${L(
+                    "Un jet nu est un <strong>d20 sans aucun modificateur</strong> :<br>• <strong>DD 5</strong> : Cibler un ennemi Masqué, ou action Manipulation en étant Empoigné.<br>• <strong>DD 11</strong> : Cibler un ennemi Caché.<br>• <strong>DD 15</strong> : Arrêter des dégâts persistants en fin de tour (<strong>DD 10</strong> avec aide appropriée).<br>• <strong>DD 10 + Mourant</strong> : Test de récupération au début de ton tour.",
+                    "A flat check is a <strong>pure d20 with no modifiers</strong>:<br>• <strong>DC 5</strong>: Target a Concealed foe, or Manipulate while Grabbed.<br>• <strong>DC 11</strong>: Target a Hidden foe.<br>• <strong>DC 15</strong>: End persistent damage at end of turn (<strong>DC 10</strong> with assisted recovery).<br>• <strong>DC 10 + Dying</strong>: Recovery check at start of your turn."
+                  )}</p>
+                </article>
+              </div>
+            </div>
+          ` : ""}
+
+          ${memoTab === "conditions" ? `
+            <div id="memo-conditions">
+              <input class="inp memo-search no-print" id="condSearchInp" type="search" value="${esc(condQuery)}" placeholder="${L("Filtrer un état (ex: Pris au dépourvu, Effrayé, À terre...)", "Filter condition (e.g. Off-Guard, Frightened, Prone...)")}">
+              <div class="memo-grid">
+                ${filteredConds.map(c => `
+                  <article class="memo-card">
+                    <div class="memo-head">
+                      <span class="memo-name">${esc(L(c.fr, c.en))}</span>
+                      <span class="act-badge">${esc(c.badge)}</span>
+                    </div>
+                    <p class="memo-body">${esc(L(c.descFr, c.descEn))}</p>
+                  </article>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+
+          ${memoTab === "healing" ? `
+            <div id="memo-soins" class="memo-grid">
+              <article class="memo-card accent">
+                <div class="memo-head"><span class="memo-name">💀 ${L("Tomber à 0 PV & Mourant (Dying)", "Dropping to 0 HP & Dying")}</span><span class="act-badge">Mort à 4</span></div>
+                <p class="memo-body">${L(
+                  "À 0 PV : tu es Inconscient, ton initiative passe <strong>juste avant la créature qui t'a mis KO</strong>, et tu gagnes <strong>Mourant 1</strong> (Mourant 2 sur coup critique) + ta valeur actuelle de <strong>Blessé</strong>.<br>Au début de chaque tour : <strong>Jet nu DD 10 + Mourant</strong> (Crit Succès -2, Succès -1, Échec +1, Crit Échec +2). À <strong>Mourant 4</strong>, tu meurs.",
+                  "At 0 HP: you fall Unconscious, your initiative moves to <strong>just before the creature that downed you</strong>, and you gain <strong>Dying 1</strong> (Dying 2 on a crit) + your current <strong>Wounded</strong> value.<br>At start of each turn: <strong>Flat check DC 10 + Dying</strong> (Crit Succ -2, Succ -1, Fail +1, Crit Fail +2). At <strong>Dying 4</strong>, you die."
+                )}</p>
+              </article>
+              <article class="memo-card">
+                <div class="memo-head"><span class="memo-name">★ ${L("Points d'Héroïsme (Hero Points)", "Hero Points")}</span><span class="act-badge">1 → max 3</span></div>
+                <p class="memo-body">${L(
+                  "• <strong>Dépenser 1 point</strong> : Relancer 1 d20 (effet <em>Fortune</em>, tu gardes le 2e résultat).<br>• <strong>Dépenser TOUS tes points restants (min. 1)</strong> : <strong>Récupération Héroïque</strong> quand ton état Mourant augmenterait ou au début de ton tour → tu perds Mourant, stabilises à 0 PV, et <strong>n'augmentes PAS Blessé</strong>.",
+                  "• <strong>Spend 1 point</strong>: Reroll a d20 check (<em>Fortune</em> effect; you must use the second result).<br>• <strong>Spend ALL remaining points (min 1)</strong>: <strong>Heroic Recovery</strong> at start of turn or when Dying would increase → lose Dying, stabilize at 0 HP, and <strong>do NOT increase Wounded</strong>."
+                )}</p>
+              </article>
+              <article class="memo-card">
+                <div class="memo-head"><span class="memo-name">🩹 ${L("Blessé (Wounded) & Soigner des blessures", "Wounded & Treat Wounds")}</span><span class="act-badge">10 min</span></div>
+                <p class="memo-body">${L(
+                  "Quand tu perds Mourant (sauf Récupération Héroïque), tu gagnes <strong>Blessé +1</strong>.<br><strong>Soigner des blessures</strong> (Qualifié Médecine + trousse, 10 min, immunité 1h) : <strong>DD 15</strong> → 2d8 PV (Crit 4d8) ; Expert DD 20 (+10), Maître DD 30 (+30), Légendaire DD 40 (+50). Un succès <strong>retire Blessé</strong> (ou PV max + 10 min de repos).",
+                  "When you lose Dying (except via Heroic Recovery), gain <strong>Wounded +1</strong>.<br><strong>Treat Wounds</strong> (Trained Medicine + healer's toolkit, 10 min, 1h immunity): <strong>DC 15</strong> → 2d8 HP (Crit 4d8); Expert DC 20 (+10), Master DC 30 (+30), Legendary DC 40 (+50). Success <strong>removes Wounded</strong> (or full HP + 10 min rest)."
+                )}</p>
+              </article>
+              <article class="memo-card">
+                <div class="memo-head"><span class="memo-name">⛺ ${L("Pause de 10 minutes entre combats", "10-Minute Rest Between Fights")}</span><span class="act-badge">Exploration</span></div>
+                <p class="memo-body">${L(
+                  "• <strong>Refocaliser (Remaster)</strong> : regagne 1 Point de Focalisation par tranche de 10 min, jusqu'à ta réserve max (max 3).<br>• <strong>Réparer</strong> ton bouclier (Artisanat + kit).<br>• <strong>Soigner des blessures</strong> (Médecine).<br>• <strong>Identifier la magie</strong> (Arcanes / Nature / Occultisme / Religion).",
+                  "• <strong>Refocus (Remaster)</strong>: regain 1 Focus Point per 10 minutes up to your max pool (max 3).<br>• <strong>Repair</strong> your shield (Crafting + repair toolkit).<br>• <strong>Treat Wounds</strong> (Medicine).<br>• <strong>Identify Magic</strong> (Arcana / Nature / Occultism / Religion)."
+                )}</p>
+              </article>
+            </div>
+          ` : ""}
+        </section>
+
+        <!-- 5. TROUSSE JOUEUR COMPLETE HORS-LIGNE -->
+        <section id="sec-trousse">
+          <h2 class="sec-title">
+            <span>🧰 ${L("Trousse Joueur Complète (100 % Hors-Ligne)", "Complete Offline Player Kit")}</span>
+            <span class="pill pill-gold">9 ${L("guides autonomes", "standalone guides")}</span>
+          </h2>
+
+          <h3 style="margin:0 0 10px;font-family:Cinzel,Georgia,serif;font-size:14.5px;color:var(--ink-soft)">${L("🎯 Indispensables à la table", "🎯 Table Essentials")}</h3>
+          <div class="kit-grid" style="margin-bottom:18px">
+            ${PLAYER_KIT_TABLE.map(g => `
+              <a class="nav-card ${g.featured ? "featured" : ""}" href="${g.href}">
+                <div class="nav-head"><span class="nav-title">${esc(L(g.titleFr, g.titleEn))}</span><span class="pill ${g.featured ? "pill-gold" : ""}">${esc(L(g.pillFr, g.pillEn))}</span></div>
+                <p class="nav-desc">${esc(L(g.descFr, g.descEn))}</p>
               </a>
             `).join("")}
           </div>
-        ` : ""}
 
-        ${show("tools") ? `
-          <h2 class="sec-title">
-            <span>🧰 ${L("Outils MJ Rapides (Compendium Voisin)", "Quick GM Tools (Sibling Compendium)")}</span>
-            <span class="pill"><code>../pf2e_compendium/</code></span>
-          </h2>
-          <div class="grid">
-            ${visTools.map(t => `
-              <a class="nav-card" href="${t.href}">
-                <div class="nav-head"><span class="nav-title">${esc(L(t.titleFr, t.titleEn))}</span><span class="pill">${esc(L(t.pillFr, t.pillEn))}</span></div>
-                <p class="nav-desc">${esc(L(t.descFr, t.descEn))}</p>
+          <h3 style="margin:0 0 10px;font-family:Cinzel,Georgia,serif;font-size:14.5px;color:var(--ink-soft)">${L("📖 Création de personnage & Référence PF2e Remaster", "📖 Character Creation & PF2e Remaster Reference")}</h3>
+          <div class="kit-grid">
+            ${PLAYER_KIT_REF.map(g => `
+              <a class="nav-card ${g.featured ? "featured" : ""}" href="${g.href}">
+                <div class="nav-head"><span class="nav-title">${esc(L(g.titleFr, g.titleEn))}</span><span class="pill ${g.featured ? "pill-gold" : ""}">${esc(L(g.pillFr, g.pillEn))}</span></div>
+                <p class="nav-desc">${esc(L(g.descFr, g.descEn))}</p>
               </a>
             `).join("")}
           </div>
-        ` : ""}
+        </section>
 
-        <footer>${L("PF2e Sessions — Site Privé MJ & Bibliothèque de One-Shots • Relié à ../pf2e_compendium/", "PF2e Sessions — Private GM Site & One-Shot Library • Linked to ../pf2e_compendium/")}</footer>
+        <footer>
+          ${L(
+            "Portail Joueurs Pathfinder 2e Remaster — 100 % autonome, hors-ligne et sans spoil • Astuce mobile : menu du navigateur → « Ajouter à l'écran d'accueil ».",
+            "Pathfinder 2e Remaster Player Hub — 100% standalone, offline, and spoiler-free • Mobile tip: browser menu → “Add to Home Screen”."
+          )}
+        </footer>
       </main>
     `;
 
-    document.getElementById("themeBtn").addEventListener("click", () => { applyTheme(getTheme() === "dark" ? "light" : "dark"); render(); });
-    document.getElementById("langBtn").addEventListener("click", () => { applyLang(getLang() === "en" ? "fr" : "en"); render(); });
-    document.querySelectorAll("[data-tab]").forEach(btn => {
-      btn.addEventListener("click", () => { activeTab = btn.dataset.tab; render(); });
-    });
-    const sEl = document.getElementById("searchInput");
-    if (sEl) {
-      sEl.addEventListener("input", e => {
-        const pos = e.target.selectionStart;
-        search = e.target.value;
+    // Bind topbar & session tabs
+    document.getElementById("themeBtn").addEventListener("click", () => { applyTheme(currentTheme === "dark" ? "light" : "dark"); render(); });
+    document.getElementById("langBtn").addEventListener("click", () => { applyLang(currentLang === "en" ? "fr" : "en"); render(); });
+    document.querySelectorAll("[data-select-session]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeSessionId = btn.dataset.selectSession;
+        try { localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId); } catch(e) {}
         render();
-        const ref = document.getElementById("searchInput");
+      });
+    });
+
+    // Copy invite button
+    document.getElementById("copyInviteBtn").addEventListener("click", () => {
+      const url = window.location.href.split("#")[0];
+      const text = en
+        ? `🎲 ${S.titleEn} (${S.levelEn} • ${S.playersEn})\n📅 ${S.scheduleEn} — ${S.locationEn}\n\n${S.pitchEn}\n\n👉 Player Hub (sheets, dice & cheat sheet — spoiler-free): ${url}`
+        : `🎲 ${S.titleFr} (${S.levelFr} • ${S.playersFr})\n📅 ${S.scheduleFr} — ${S.locationFr}\n\n${S.pitchFr}\n\n👉 Portail Joueurs (fiches, dés & aide-mémoire — sans spoil) : ${url}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(L("✓ Invitation copiée !", "✓ Invite copied!")));
+      } else {
+        showToast(L("Copie non supportée sur ce navigateur", "Clipboard unavailable"));
+      }
+    });
+
+    // Pin / Unpin character
+    document.querySelectorAll("[data-pin-href]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cur = loadPinned(S.id);
+        if (cur && cur.href === btn.dataset.pinHref) {
+          savePinned(S.id, null);
+          showToast(L("Personnage désépinglé", "Character unpinned"));
+        } else {
+          savePinned(S.id, {
+            href: btn.dataset.pinHref,
+            labelFr: btn.dataset.pinFr,
+            labelEn: btn.dataset.pinEn,
+            partyFr: btn.dataset.pinPfr,
+            partyEn: btn.dataset.pinPen
+          });
+          showToast(L("★ Personnage épinglé en haut de la page !", "★ Character pinned at top!"));
+        }
+        render();
+      });
+    });
+    const unpinBtn = document.getElementById("unpinBtn");
+    if (unpinBtn) unpinBtn.addEventListener("click", () => { savePinned(S.id, null); render(); });
+
+    // Tracker events
+    const updateTracker = (mutator, rerender = false) => {
+      const t = loadTracker(S.id);
+      mutator(t);
+      saveTracker(S.id, t);
+      if (rerender) render();
+    };
+    document.getElementById("pcNameInp").addEventListener("input", e => updateTracker(t => { t.pcName = e.target.value; }));
+    document.querySelectorAll("[data-hero-pt]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const n = Number(btn.dataset.heroPt);
+        updateTracker(t => { t.heroPts = (t.heroPts === n ? n - 1 : n); }, true);
+      });
+    });
+    document.getElementById("clearHeroBtn").addEventListener("click", () => updateTracker(t => { t.heroPts = 0; }, true));
+    document.getElementById("hpCurInp").addEventListener("input", e => updateTracker(t => { t.hpCur = parseInt(e.target.value, 10) || 0; }));
+    document.getElementById("hpMaxInp").addEventListener("input", e => updateTracker(t => { t.hpMax = Math.max(1, parseInt(e.target.value, 10) || 1); }));
+    document.querySelectorAll("[data-hp-delta]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const d = Number(btn.dataset.hpDelta);
+        updateTracker(t => { t.hpCur = Math.max(0, Math.min(t.hpMax * 2, (Number(t.hpCur) || 0) + d)); }, true);
+      });
+    });
+    document.getElementById("hpFullBtn").addEventListener("click", () => updateTracker(t => { t.hpCur = t.hpMax; }, true));
+    document.querySelectorAll("[data-toggle-cond]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cid = btn.dataset.toggleCond;
+        updateTracker(t => {
+          if (t.conds.includes(cid)) t.conds = t.conds.filter(x => x !== cid);
+          else t.conds.push(cid);
+        }, true);
+      });
+    });
+    document.getElementById("resetTrackerBtn").addEventListener("click", () => {
+      updateTracker(t => { t.heroPts = 1; t.hpCur = t.hpMax; t.conds = []; }, true);
+      showToast(L("Suivi réinitialisé", "Tracker reset"));
+    });
+
+    // Notes & Loot
+    document.getElementById("notesArea").addEventListener("input", e => updateTracker(t => { t.notes = e.target.value; }));
+    document.getElementById("lootArea").addEventListener("input", e => updateTracker(t => { t.loot = e.target.value; }));
+    document.getElementById("copyNotesBtn").addEventListener("click", () => {
+      const t = loadTracker(S.id);
+      const out = `${L(S.titleFr, S.titleEn)}${t.pcName ? " — " + t.pcName : ""}\n\n📝 ${L("Notes", "Notes")}:\n${t.notes || "—"}\n\n💰 ${L("Butin", "Loot")}:\n${t.loot || "—"}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(out).then(() => showToast(L("✓ Notes & butin copiés !", "✓ Notes & loot copied!")));
+      }
+    });
+
+    // Dice roller events
+    const pushHist = (label, val) => {
+      diceState.history.unshift({ label, val });
+      if (diceState.history.length > 8) diceState.history.pop();
+    };
+    document.getElementById("rollModInp").addEventListener("input", e => { diceState.mod = parseInt(e.target.value, 10) || 0; });
+    document.getElementById("rollDcInp").addEventListener("input", e => {
+      const v = e.target.value.trim();
+      diceState.dc = v === "" ? "" : (parseInt(v, 10) || 0);
+    });
+    document.getElementById("dmgCountSel").addEventListener("change", e => { diceState.dmgCount = parseInt(e.target.value, 10) || 1; });
+    document.getElementById("dmgModInp").addEventListener("input", e => { diceState.dmgMod = parseInt(e.target.value, 10) || 0; });
+    document.getElementById("critDmgBtn").addEventListener("click", () => { diceState.isCritDmg = !diceState.isCritDmg; render(); });
+    document.getElementById("clearHistBtn").addEventListener("click", () => { diceState.last = null; diceState.history = []; render(); });
+
+    document.getElementById("rollD20Btn").addEventListener("click", () => {
+      const die = Math.floor(Math.random() * 20) + 1;
+      const mod = parseInt(diceState.mod, 10) || 0;
+      const hasDc = diceState.dc !== "" && Number.isFinite(Number(diceState.dc));
+      const signMod = mod >= 0 ? `+${mod}` : String(mod);
+      if (hasDc) {
+        const dc = Number(diceState.dc);
+        const res = evalDegree(die, mod, dc);
+        const natNote = res.nat === "nat20" ? L(" (20 naturel : +1 cran !)", " (Nat 20: +1 degree!)")
+          : res.nat === "nat1" ? L(" (1 naturel : -1 cran !)", " (Nat 1: -1 degree!)") : "";
+        diceState.last = {
+          headline: `${res.total}`,
+          deg: res.deg,
+          detail: `d20 (${die}) ${signMod} = ${res.total} vs DD ${dc}${natNote}`
+        };
+        pushHist(`d20${signMod} vs ${dc}`, `${res.total} • ${degLabels[res.deg]}`);
+      } else {
+        const total = die + mod;
+        diceState.last = { headline: `${total}`, deg: null, detail: `d20 (${die}) ${signMod} = ${total}` };
+        pushHist(`d20${signMod}`, `${total} (d20=${die})`);
+      }
+      render();
+    });
+
+    document.querySelectorAll("[data-roll-dmg]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sides = Number(btn.dataset.rollDmg);
+        const count = Math.max(1, Number(diceState.dmgCount) || 1);
+        const mod = parseInt(diceState.dmgMod, 10) || 0;
+        const rolls = Array.from({ length: count }, () => Math.floor(Math.random() * sides) + 1);
+        const base = rolls.reduce((a, b) => a + b, 0) + mod;
+        const total = diceState.isCritDmg ? Math.max(1, base * 2) : Math.max(1, base);
+        const signMod = mod === 0 ? "" : (mod > 0 ? `+${mod}` : String(mod));
+        const critTag = diceState.isCritDmg ? " ×2 CRIT" : "";
+        diceState.last = {
+          headline: `${total} ${L("dégâts", "dmg")}`,
+          deg: diceState.isCritDmg ? 3 : null,
+          detail: `${count}d${sides}${signMod} [${rolls.join(" + ")}]${signMod}${critTag} = ${total}`
+        };
+        pushHist(`${count}d${sides}${signMod}${critTag}`, `${total}`);
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-flat-dc]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const dc = Number(btn.dataset.flatDc);
+        const die = Math.floor(Math.random() * 20) + 1;
+        const ok = die >= dc;
+        diceState.last = {
+          headline: `d20 = ${die}`,
+          deg: ok ? 2 : 1,
+          detail: `${L("Jet nu vs DD", "Flat check vs DC")} ${dc} → ${ok ? L("Réussi !", "Passed!") : L("Raté", "Failed")}`
+        };
+        pushHist(`${L("Jet nu", "Flat")} DD ${dc}`, `${die} (${ok ? "✓" : "✕"})`);
+        render();
+      });
+    });
+
+    // Cheat sheet tabs & condition search
+    document.querySelectorAll("[data-memo-tab]").forEach(btn => {
+      btn.addEventListener("click", () => { memoTab = btn.dataset.memoTab; render(); });
+    });
+    const cs = document.getElementById("condSearchInp");
+    if (cs) {
+      cs.addEventListener("input", e => {
+        const pos = e.target.selectionStart;
+        condQuery = e.target.value;
+        render();
+        const ref = document.getElementById("condSearchInp");
         if (ref) { ref.focus(); ref.setSelectionRange?.(pos, pos); }
       });
     }
   }
 
   render();
+  window.addEventListener("hashchange", () => { handleHashNavigation(); render(); });
   window.addEventListener("storage", e => {
     if (e.key === THEME_KEY && (e.newValue === "light" || e.newValue === "dark")) { applyTheme(e.newValue); render(); }
     if (e.key === LANG_KEY && (e.newValue === "en" || e.newValue === "fr")) { applyLang(e.newValue); render(); }

@@ -1,0 +1,10 @@
+{
+  "name": "PF2e Session — Espace Joueurs",
+  "short_name": "PF2e Session",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#121418",
+  "theme_color": "#8c2323",
+  "lang": "fr",
+  "description": "Portail 100 % hors-ligne et sans spoil pour les joueurs Pathfinder 2e Remaster : briefing de session, fiches, aide-mémoire et outils de table."
+}
